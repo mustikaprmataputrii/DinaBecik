@@ -170,25 +170,25 @@ Kamu meninjau **Nadya** (data & tampilan hasil).
 ### File yang kamu miliki
 
 ```
-src/fixtures/dataAcuan.js    <- Tabel 7.1/7.2/7.3
-docs/                        <- laporan, slide, naskah demo
-docs/panduan-proyek.pdf      <- acuan
+src/fixtures/dataAcuan.js    ? Tabel 7.1/7.2/7.3
+docs/                        ? laporan, slide, naskah demo
+docs/panduan-proyek.pdf      ? acuan
 ```
 
 ### Tugas
 
 | # | Tugas | Target | Status |
 |---|---|---|---|
-| N1 | Verifikasi tabel neptu hari & pasaran | Minggu 1 | Selesai (sudah diverifikasi Agni) |
-| N2 | Verifikasi aturan skor weton (sisa -> skor) | Minggu 1 | Selesai |
-| N3 | Verifikasi data dummy 6 kandidat Tabel 7.1 | Minggu 1 | Selesai |
-| N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | Selesai (`src/fixtures/dataUjiSeri.js`) |
-| N5 | Tulis latar belakang & landasan teori laporan | Minggu 2-3 | Draf (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
-| N6 | Susun slide presentasi | Minggu 4-5 | Draf PR #39 (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
-| N7 | Tulis naskah demo 7 menit | Minggu 5 | Draf PR #37 (`docs/laporan/NASKAH-DEMO-N7.md`) |
-| N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | Selesai (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
-| N9 | Draf BAB 4 & BAB 5 | Minggu 4 | Draf PR #36 (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
-| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | Berjalan: docs teknis/pembagian kerja; fixture/angka acuan menunggu Excel final Agni (#40) |
+| N1 | Verifikasi tabel neptu hari & pasaran | Minggu 1 | ? (sudah diverifikasi Agni) |
+| N2 | Verifikasi aturan skor weton (sisa ? skor) | Minggu 1 | ? |
+| N3 | Verifikasi data dummy 6 kandidat Tabel 7.1 | Minggu 1 | ? |
+| N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | ? (`src/fixtures/dataUjiSeri.js`) |
+| N5 | Tulis latar belakang & landasan teori laporan | Minggu 2-3 | ?? Draf (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
+| N6 | Susun slide presentasi | Minggu 4-5 | ?? Draf PR #39 (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
+| N7 | Tulis naskah demo 7 menit | Minggu 5 | ?? Draf PR #37 (`docs/laporan/NASKAH-DEMO-N7.md`) |
+| N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ? (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
+| N9 | Draf BAB 4 & BAB 5 | Minggu 4 | ?? Draf PR #36 (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
+| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | ?? Berjalan: docs teknis/pembagian kerja; fixture/angka acuan menunggu Excel final Agni (#40) |
 
 ### Catatan penting untuk kamu
 
@@ -199,6 +199,8 @@ docs/panduan-proyek.pdf      <- acuan
 ### Peninjau kamu
 
 **Sri** meninjau data & tampilan hasil.
+
+---
 
 ## Jadwal 5 Minggu
 
