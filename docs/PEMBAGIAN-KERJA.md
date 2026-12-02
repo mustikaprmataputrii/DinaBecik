@@ -63,7 +63,7 @@ docs/EXCEL-ACUAN.md          ← dokumentasi hitungan Excel
 src/data/kontrak.js          ← daftar fungsi wajib
 src/data/index.js            ← titik ganti adapter
 src/data/mockAdapter.js      ← adapter demo saat Firebase belum dikonfigurasi
-src/data/firebaseAdapter.js  ← implementasi Firestore (19 fungsi kontrak)
+src/data/firebaseAdapter.js  ← implementasi Firestore (20 fungsi kontrak)
 src/auth/                    ← login & hak akses
 worker/src/index.js          ← backend tepercaya (Cloudflare Worker)
 firestore.rules              ← aturan keamanan Firestore
@@ -75,7 +75,7 @@ firestore.rules              ← aturan keamanan Firestore
 | # | Tugas | Target | Status |
 |---|---|---|---|
 | B1 | Buat Firebase project + 3 akun Auth | Minggu 2 | ✅ (dikonfirmasi Alia) |
-| B2 | Implementasi `firebaseAdapter.js` (19 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
+| B2 | Implementasi `firebaseAdapter.js` (20 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
 | B3 | Tulis Firestore rules (DM tidak bisa nilai atas nama lain) | Minggu 2 | ✅ (`firestore.rules`, default deny) |
 | B4 | Halaman login + hak akses per peran | Minggu 2 | ✅ (`firebaseAuth.js`, pembatasan peran) |
 | B5 | Status acara (Draft→Penilaian→Voting→Selesai) | Minggu 2–3 | ✅ (Worker + Dashboard) |
@@ -86,7 +86,7 @@ firestore.rules              ← aturan keamanan Firestore
 
 ### Kontrak yang WAJIB kamu patuhi
 
-Signature 19 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
+Signature 20 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
 membangun halaman di atas signature itu. Kalau kamu mengubahnya, frontend rusak.
 
 Semua fungsi **harus async**, meskipun datanya instan.
@@ -126,11 +126,11 @@ public/             ← aset gambar, motif batik
 | S5 | Halaman Atur Bobot (5 slider + validasi 100%) | Wajib | Minggu 3 | ✅ |
 | S6 | Halaman Hasil Penilaian Saya (tabel S, V, ranking + Kirim) | Wajib | Minggu 3 | ✅ |
 | S7 | Halaman Konsensus & Hasil (kartu pemenang + tabel Borda) | Wajib | Minggu 4 | ✅ |
-| S8 | Grafik perbandingan ranking | Plus | Minggu 5 | ⬜ |
-| S9 | Kalender visual dengan weton | Plus | Minggu 5 | ⬜ |
-| S10 | Ekspor PDF | Plus | Minggu 5 | ⬜ |
-| S11 | Riwayat keputusan | Plus | Minggu 5 | ⬜ |
-| S12 | Komentar DM + countdown hari-H | Plus | Minggu 5 | ⬜ |
+| S8 | Grafik perbandingan ranking | Plus | Minggu 5 | ✅ (`src/components/GrafikBorda.jsx`, PR #33) |
+| S9 | Kalender visual dengan weton | Plus | Minggu 5 | ✅ (`src/components/KalenderWeton.jsx`, PR #33) |
+| S10 | Ekspor PDF | Plus | Minggu 5 | ✅ (`HalamanHasil.jsx`, PR #32) |
+| S11 | Riwayat keputusan | Plus | Minggu 5 | ✅ (`src/pages/HalamanRiwayat.jsx`, PR #33) |
+| S12 | Komentar DM + countdown hari-H | Plus | Minggu 5 | ✅ (`src/components/PanelKomentar.jsx`, PR #33) |
 
 ### Kamu bisa mulai SEKARANG tanpa menunggu siapa pun
 
@@ -165,36 +165,45 @@ Kamu meninjau **Nadya** (data & tampilan hasil).
 
 ---
 
-## NADYA ? Data, Weton & Dokumentasi
+## NADYA — Data, Weton & Dokumentasi
 
 ### File yang kamu miliki
 
 ```
-src/fixtures/dataAcuan.js    ? Tabel 7.1/7.2/7.3
-docs/                        ? laporan, slide, naskah demo
-docs/panduan-proyek.pdf      ? acuan
+src/fixtures/dataAcuan.js    ← Tabel 7.1/7.2/7.3
+docs/                        ← laporan, slide, naskah demo
+docs/panduan-proyek.pdf      ← acuan
 ```
 
 ### Tugas
 
 | # | Tugas | Target | Status |
 |---|---|---|---|
-| N1 | Verifikasi tabel neptu hari & pasaran | Minggu 1 | ? (sudah diverifikasi Agni) |
-| N2 | Verifikasi aturan skor weton (sisa ? skor) | Minggu 1 | ? |
-| N3 | Verifikasi data dummy 6 kandidat Tabel 7.1 | Minggu 1 | ? |
-| N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | ? (`src/fixtures/dataUjiSeri.js`) |
-| N5 | Tulis latar belakang & landasan teori laporan | Minggu 2-3 | ?? Draf (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
-| N6 | Susun slide presentasi | Minggu 4-5 | ?? Draf PR #39 (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
-| N7 | Tulis naskah demo 7 menit | Minggu 5 | ?? Draf PR #37 (`docs/laporan/NASKAH-DEMO-N7.md`) |
-| N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ? (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
-| N9 | Draf BAB 4 & BAB 5 | Minggu 4 | ?? Draf PR #36 (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
-| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | ?? Berjalan: docs teknis/pembagian kerja; fixture/angka acuan menunggu Excel final Agni (#40) |
+| N1 | Verifikasi tabel neptu hari & pasaran | Minggu 1 | ✅ (sudah diverifikasi Agni) |
+| N2 | Verifikasi aturan skor weton (sisa → skor) | Minggu 1 | ✅ |
+| N3 | Verifikasi data dummy 6 kandidat Tabel 7.1 | Minggu 1 | ✅ |
+| N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | ✅ (`src/fixtures/dataUjiSeri.js`) |
+| N5 | Tulis latar belakang & landasan teori laporan | Minggu 2–3 | 🟡 Draf (`docs/laporan/BAB1-2-...md`) |
+| N6 | Susun slide presentasi | Minggu 4–5 | 🟡 Draf PR #39 (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
+| N7 | Tulis naskah demo 7 menit | Minggu 5 | 🟡 Draf PR #37 (`docs/laporan/NASKAH-DEMO-N7.md`) |
+| N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
+| N9 | Draf BAB 4 & BAB 5 (hasil, pembahasan, kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
+| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | 🟡 Berjalan: docs teknis/pembagian kerja; fixture/angka acuan menunggu Excel final Agni (#40) |
 
 ### Catatan penting untuk kamu
 
-- **Jangan mengubah `src/fixtures/dataAcuan.js` sendirian saat revisi acuan.** File itu dikunci test; sinkronkan dengan Excel Acuan final Agni (#40) dan perbarui fixture + test + dokumen secara terkoordinasi.
-- Jika butuh data uji baru (misalnya skenario seri), buat file **terpisah**: `src/fixtures/dataUjiSeri.js`.
-- Revisi dosen: Kelola Data dibagi per peran (Sesepuh identitas/kandidat, WO C2, semua DM C1/C3/C4/C5 per DM). C1 weton otomatis jadi acuan/nilai awal yang bisa disesuaikan DM. Konsensus/Borda hanya akun Sesepuh; komentar DM pindah ke Riwayat per keputusan.
+⚠️ **Jangan mengubah `src/fixtures/dataAcuan.js` sendirian saat revisi acuan.**
+File itu dikunci test; sinkronkan dengan Excel Acuan final Agni (#40) dan perbarui
+fixture + test + dokumen secara terkoordinasi.
+
+Jika butuh data uji baru (misalnya skenario seri), buat file **terpisah**:
+`src/fixtures/dataUjiSeri.js`.
+
+**Revisi dosen:** Kelola Data dibagi per peran — Sesepuh mengisi identitas hajatan &
+kandidat, Wedding Organizer mengisi C2 (biaya), dan setiap DM mengisi C1/C3/C4/C5 versinya
+sendiri (C1 weton otomatis menjadi acuan/nilai awal yang boleh disesuaikan). Konsensus &
+Weighted Borda hanya tampil di akun Sesepuh; komentar DM ada di halaman Riwayat per
+keputusan.
 
 ### Peninjau kamu
 
@@ -258,4 +267,4 @@ Dan kelompok harus lulus:
 Catatan: T2–T6, T8, T9 dicentang karena ada test otomatis yang menguncinya di `main`
 (67 test root + 5 test Worker). T1, T7, dan T10 belum dicentang karena butuh uji
 langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26),
-tiga browser berbeda, dan ekspor PDF (S10) yang belum dibuat.
+tiga browser berbeda, dan verifikasi visual ekspor PDF (T10) di layar - fitur S10 sudah dibuat di PR #32.

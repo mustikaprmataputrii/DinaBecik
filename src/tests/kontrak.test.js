@@ -4,8 +4,8 @@ import * as mockAdapter from '../data/mockAdapter.js';
 import * as firebaseAdapter from '../data/firebaseAdapter.js';
 
 describe('kontrak adapter data', () => {
-  it('mendaftarkan 19 fungsi adapter', () => {
-    expect(KONTRAK_ADAPTER).toHaveLength(19);
+  it('mendaftarkan 20 fungsi adapter', () => {
+    expect(KONTRAK_ADAPTER).toHaveLength(20);
   });
 
   it.each([
