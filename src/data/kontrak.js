@@ -26,6 +26,8 @@
  *   getBobotDm(acaraId, userId)          -> { [keyKriteria]: persen }
  *   simpanBobotDm(acaraId, userId, bobot)-> void
  *   getPenilaianDm(acaraId, userId)      -> { statusKirim, hasil: [...] }
+ *   getNilaiDm(acaraId, userId)          -> { [kode]: { weton, gedung, cuaca, tamu } }
+ *   simpanNilaiDm(acaraId, userId, nilai) -> void
  *   kirimPenilaian(acaraId, userId, data)-> void
  *   getStatusSemuaDm(acaraId)            -> { sesepuh: bool, orangtua: bool, wo: bool }
  *   mulaiPenilaian(acaraId)               -> { status: 'Penilaian' }
@@ -53,6 +55,8 @@ export const KONTRAK_ADAPTER = Object.freeze([
   'getBobotDm',
   'simpanBobotDm',
   'getPenilaianDm',
+  'getNilaiDm',
+  'simpanNilaiDm',
   'kirimPenilaian',
   'getStatusSemuaDm',
   'mulaiPenilaian',

@@ -182,6 +182,19 @@ test('T1/T4/T7/T8: auth, gerbang tiga DM, hasil bersama, dan penilaian terkunci'
     assert.equal(start.status, 200, await start.text());
     assert.equal(documents.get(resource(`acara/${acaraId}`)).status, 'Penilaian');
 
+    // Revisi dosen: nilai C1/C3/C4/C5 terpisah per DM. WO menurunkan nilai
+    // kandidat D (peringkat terakhir) di mata WO saja; angka bersama kandidat
+    // dan peringkat kandidat lain tidak boleh berubah.
+    documents.set(resource(`acara/${acaraId}/nilai_dm/uid-wo`), {
+      user_id: 'uid-wo',
+      nilai: Object.fromEntries(KANDIDAT_TABEL_71.map((k) => [k.kode, {
+        weton: k.kode === 'D' ? 1 : k.skorWeton,
+        gedung: k.kode === 'D' ? 1 : k.gedung,
+        cuaca: k.kode === 'D' ? 1 : k.cuaca,
+        tamu: k.kode === 'D' ? 1 : k.tamu,
+      }])),
+    });
+
     const sesepuh = await post('submit', 'uid-sesepuh');
     assert.equal(sesepuh.status, 200);
     const orangtua = await post('submit', 'uid-orangtua');
@@ -192,6 +205,21 @@ test('T1/T4/T7/T8: auth, gerbang tiga DM, hasil bersama, dan penilaian terkunci'
     const wo = await post('submit', 'uid-wo');
     assert.equal(wo.status, 200);
     assert.equal(documents.get(resource(`acara/${acaraId}`)).status, 'Selesai');
+
+    // Penilaian WO memakai nilai miliknya: S kandidat D lebih rendah daripada
+    // hitungan Orang Tua yang memakai acuan, sementara nilai kandidat bersama
+    // tetap seperti data acuan.
+    const hasilOrtu = documents.get(resource(`acara/${acaraId}/penilaian/uid-orangtua`)).hasil;
+    const hasilWo = documents.get(resource(`acara/${acaraId}/penilaian/uid-wo`)).hasil;
+    const sD = (rows) => rows.find((row) => row.kode === 'D').s;
+    assert.ok(sD(hasilWo) < sD(hasilOrtu), 'nilai C1/C3/C4/C5 per DM harus dipakai saat menghitung WP');
+    const kandidatD = documents.get(resource(`acara/${acaraId}/kandidat/D`));
+    assert.equal(kandidatD.skor_gedung, KANDIDAT_TABEL_71.find((k) => k.kode === 'D').gedung,
+      'nilai bersama kandidat tidak boleh tertimpa nilai per DM');
+
+    // Ringkasan non-Borda untuk semua DM.
+    const acaraSelesai = documents.get(resource(`acara/${acaraId}`));
+    assert.equal(acaraSelesai.pemenang_kode, 'E', 'pemenang_kode harus ditulis saat finalisasi');
     const results = [...documents.entries()]
       .filter(([name]) => name.startsWith(`${resource(`acara/${acaraId}/voting_hasil`)}/`))
       .map(([name, data]) => ({ id: name.split('/').at(-1), ...data }))

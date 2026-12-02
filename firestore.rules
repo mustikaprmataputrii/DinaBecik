@@ -73,8 +73,23 @@ service cloud.firestore {
         // Hanya Cloud Function Admin SDK yang boleh menyimpan penilaian.
         allow write: if false;
       }
+      // Nilai C1/C3/C4/C5 terpisah per DM (revisi dosen). Hanya pemilik akun
+      // yang boleh membaca & menulis, dan hanya sebelum penilaiannya dikirim.
+      match /nilai_dm/{uid} {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid)
+          && get(/databases/$(database)/documents/acara/$(acaraId)).data.status in ['Draft', 'Penilaian']
+          && (!exists(/databases/$(database)/documents/acara/$(acaraId)/penilaian/$(uid))
+            || get(/databases/$(database)/documents/acara/$(acaraId)/penilaian/$(uid)).data.status_kirim != true)
+          && request.resource.data.user_id == request.auth.uid
+          && request.resource.data.nilai is map
+          && request.resource.data.nilai.size() >= 1;
+        allow delete: if false;
+      }
+      // Rincian poin Borda hanya untuk Sesepuh. DM lain membaca ringkasan
+      // lewat field `pemenang_kode` pada dokumen acara.
       match /voting_hasil/{kandidatId} {
-        allow read: if isDm();
+        allow read: if isDm() && profile().peran == 'sesepuh';
         allow write: if false;
       }
       match /komentar/{komentarId} {

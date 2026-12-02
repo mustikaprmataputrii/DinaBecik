@@ -42,6 +42,8 @@ function dataBawaan() {
     },
     terkirim: { sesepuh: false, orangtua: false, wo: false },
     penilaian: {}, // { [dm]: { hasil: [...], waktuKirim } }
+    // Nilai C1/C3/C4/C5 terpisah per DM: { [dm]: { [kode]: { weton, gedung, cuaca, tamu } } }
+    nilaiDm: {},
     hasilVoting: null,
     komentar: [],
   };
@@ -63,6 +65,7 @@ function muatState() {
       acara: { ...dasar.acara, ...(simpan.acara ?? {}) },
       bobot: { ...dasar.bobot, ...(simpan.bobot ?? {}) },
       terkirim: { ...dasar.terkirim, ...(simpan.terkirim ?? {}) },
+      nilaiDm: { ...dasar.nilaiDm, ...(simpan.nilaiDm ?? {}) },
       kandidat: Array.isArray(simpan.kandidat) ? simpan.kandidat : dasar.kandidat,
     };
   } catch {
@@ -111,17 +114,25 @@ function pastikanPeran(peran, aksi) {
 /**
  * Kandidat dalam bentuk yang dipakai hitungWP():
  * key = key kriteria (weton, biaya, gedung, cuaca, tamu).
- * Skor weton dipetakan dari `skorWeton` milik baris Tabel 7.1.
+ *
+ * C1 (weton), C3 (gedung), C4 (cuaca), C5 (tamu) dibaca dari nilai milik DM
+ * bila sudah diisi (revisi dosen: nilai terpisah per DM). Bila belum, dipakai
+ * acuan kandidat bersama sehingga angka Tabel 7.1/7.2/7.3 tetap sama.
+ * C2 (biaya) selalu bersama dari kandidat, hanya WO yang mengisi.
  */
-function kandidatWP() {
-  return state.kandidat.map((k) => ({
-    kode: k.kode,
-    weton: k.skorWeton,
-    biaya: k.biaya,
-    gedung: k.gedung,
-    cuaca: k.cuaca,
-    tamu: k.tamu,
-  }));
+function kandidatWP(userId = null) {
+  const milikDm = (userId && state.nilaiDm?.[userId]) || {};
+  return state.kandidat.map((k) => {
+    const nilai = milikDm[k.kode] ?? {};
+    return {
+      kode: k.kode,
+      weton: nilai.weton != null ? Number(nilai.weton) : k.skorWeton,
+      biaya: k.biaya,
+      gedung: nilai.gedung != null ? Number(nilai.gedung) : k.gedung,
+      cuaca: nilai.cuaca != null ? Number(nilai.cuaca) : k.cuaca,
+      tamu: nilai.tamu != null ? Number(nilai.tamu) : k.tamu,
+    };
+  });
 }
 
 /** Kode kandidat berikutnya yang belum terpakai: A, B, C, ... */
@@ -380,9 +391,66 @@ export async function getPenilaianDm(_acaraId, userId) {
   if (state.terkirim[userId] && state.penilaian[userId]) {
     return { statusKirim: true, ...state.penilaian[userId] };
   }
-  // Belum dikirim: hitung pratinjau dari bobot & kandidat saat ini (tidak disimpan)
-  const { hasil, totalS } = hitungWP(kandidatWP(), state.bobot[userId]);
+  // Belum dikirim: hitung pratinjau dari bobot & nilai DM saat ini (tidak disimpan)
+  const { hasil, totalS } = hitungWP(kandidatWP(userId), state.bobot[userId]);
   return { statusKirim: false, hasil, totalS, waktuKirim: null };
+}
+
+/**
+ * Nilai C1/C3/C4/C5 milik satu DM untuk semua kandidat.
+ * Fallback ke acuan kandidat bersama bila DM belum pernah menyimpan.
+ */
+export async function getNilaiDm(_acaraId, userId) {
+  await jeda();
+  const tersimpan = state.nilaiDm?.[userId] ?? {};
+  const hasil = {};
+  for (const k of state.kandidat) {
+    const nilai = tersimpan[k.kode] ?? {};
+    hasil[k.kode] = {
+      weton: nilai.weton != null ? Number(nilai.weton) : Number(k.skorWeton),
+      gedung: nilai.gedung != null ? Number(nilai.gedung) : Number(k.gedung),
+      cuaca: nilai.cuaca != null ? Number(nilai.cuaca) : Number(k.cuaca),
+      tamu: nilai.tamu != null ? Number(nilai.tamu) : Number(k.tamu),
+    };
+  }
+  return hasil;
+}
+
+/** Simpan nilai C1/C3/C4/C5 milik DM yang login. Ditolak setelah penilaian dikirim. */
+export async function simpanNilaiDm(_acaraId, userId, nilaiPerKandidat) {
+  await jeda();
+  if (state.terkirim[userId]) {
+    throw new Error('Penilaian sudah dikirim. Nilai C1/C3/C4/C5 tidak dapat diubah lagi.');
+  }
+  if (![STATUS_ACARA.DRAFT, STATUS_ACARA.PENILAIAN].includes(state.acara.status)) {
+    throw new Error('Nilai hanya dapat diubah saat status Draft atau Penilaian.');
+  }
+  const bersih = {};
+  for (const kv of Object.entries(nilaiPerKandidat ?? {})) {
+    const [kode, baris] = kv;
+    if (!state.kandidat.some((k) => k.kode === kode)) {
+      throw new Error(`Kandidat ${kode} tidak ditemukan.`);
+    }
+    const item = {};
+    for (const key of ['weton', 'gedung', 'cuaca', 'tamu']) {
+      const n = Number(baris?.[key]);
+      if (!Number.isFinite(n) || n < 1 || n > 5) {
+        throw new Error(`Nilai "${key}" pada kandidat ${kode} harus antara 1 sampai 5.`);
+      }
+      item[key] = Math.round(n);
+    }
+    bersih[kode] = item;
+  }
+  if (Object.keys(bersih).length === 0) {
+    throw new Error('Tidak ada nilai yang dikirim.');
+  }
+  state.nilaiDm = { ...(state.nilaiDm ?? {}), [userId]: bersih };
+  // Nilai berubah -> hasil WP/Borda lama tidak sah.
+  state.hasilVoting = null;
+  if (state.acara.status === STATUS_ACARA.SELESAI) {
+    state.acara.status = STATUS_ACARA.PENILAIAN;
+  }
+  simpanState();
 }
 
 export async function kirimPenilaian(_acaraId, userId) {
@@ -393,7 +461,10 @@ export async function kirimPenilaian(_acaraId, userId) {
   if (state.kandidat.length === 0) {
     throw new Error('Belum ada kandidat. Isi data acara lebih dulu.');
   }
-  const { hasil, totalS } = hitungWP(kandidatWP(), state.bobot[userId]);
+  if (state.kandidat.some((k) => !(Number(k.biaya) > 0))) {
+    throw new Error('Biaya C2 semua kandidat harus diisi Wedding Organizer sebelum mengirim penilaian.');
+  }
+  const { hasil, totalS } = hitungWP(kandidatWP(userId), state.bobot[userId]);
   state.penilaian[userId] = { hasil, totalS, waktuKirim: new Date().toISOString() };
   state.terkirim[userId] = true;
 
@@ -405,6 +476,9 @@ export async function kirimPenilaian(_acaraId, userId) {
       wo: Object.fromEntries(state.penilaian.wo.hasil.map((h) => [h.kode, h.ranking])),
     };
     state.hasilVoting = hitungBorda(ranking);
+    // Ringkasan pemenang untuk halaman Riwayat semua DM (tanpa membuka Borda).
+    state.acara.pemenang_kode =
+      state.hasilVoting?.rincian?.find((r) => r.rankingFinal === 1)?.kode ?? null;
     state.acara.status = STATUS_ACARA.SELESAI;
   } else {
     state.acara.status = STATUS_ACARA.PENILAIAN;
@@ -424,6 +498,18 @@ export async function getStatusSemuaDm() {
 
 export async function getHasilVoting() {
   await jeda();
+  // Rincian poin Borda khusus Sesepuh (revisi dosen). DM lain, termasuk mode
+  // demo, hanya mendapat ringkasan pemenang seperti aturan Firestore.
+  if (peranSekarang() !== 'sesepuh') {
+    if (!state.acara.pemenang_kode) return null;
+    return {
+      jumlahKandidat: state.kandidat.length,
+      rincian: [],
+      pemenang: state.acara.pemenang_kode,
+      seriTeratasi: false,
+      ringkas: true,
+    };
+  }
   return state.hasilVoting;
 }
 
@@ -466,7 +552,10 @@ export async function simpanKomentar(_acaraId, userId, isi) {
 
 export async function getRiwayatAcara() {
   await jeda();
-  return state.acara.status === STATUS_ACARA.SELESAI ? [{ ...state.acara }] : [];
+  if (state.acara.status !== STATUS_ACARA.SELESAI) return [];
+  // Ringkasan non-Borda disertakan supaya semua DM bisa melihat tanggal
+  // terpilih tanpa membaca rincian poin Borda (khusus Sesepuh).
+  return [{ ...state.acara, pemenang_kode: state.acara.pemenang_kode ?? null }];
 }
 
 /* ---------------------------------------------------------------------------
@@ -481,6 +570,7 @@ export async function resetDemo() {
   state.bobot = dasar.bobot;
   state.terkirim = dasar.terkirim;
   state.penilaian = dasar.penilaian;
+  state.nilaiDm = dasar.nilaiDm;
   state.hasilVoting = dasar.hasilVoting;
   state.komentar = dasar.komentar;
   simpanState();
