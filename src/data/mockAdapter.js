@@ -206,6 +206,7 @@ export async function getKriteria() {
  */
 export async function simpanAcara(_acaraId, patch) {
   await jeda();
+  pastikanPeran('sesepuh', 'mengubah identitas acara');
   const gabung = { ...state.acara, ...patch };
   if (!String(gabung.nama_acara ?? '').trim()) {
     throw new Error('Nama acara wajib diisi.');

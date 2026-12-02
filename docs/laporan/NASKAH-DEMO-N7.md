@@ -1,4 +1,4 @@
-﻿# Draf Naskah Demo 7 Menit — Dina Becik (N7)
+# Draf Naskah Demo 7 Menit — Dina Becik (N7)
 
 > Status: **draf latihan**. Naskah ini mengikuti alur aplikasi saat ini dan
 > perlu dicocokkan dengan konfigurasi demo, nama akun, serta data yang benar-benar
@@ -62,4 +62,4 @@ Sumber acuan: `docs/laporan/BAB3-metode.md`, `docs/EXCEL-ACUAN.md`, `docs/lapora
 - WP Sesepuh: E = `S 2,8466`, ranking 1 (Tabel 7.2).
 - Weighted Borda: E 35, F 29, A 26, B 17, C 13, D 6 (Tabel 7.3).
 - Skor C1 E: sisa 3 -> skor 5 menurut Panduan Proyek Dina Becik v1.0.
-- Test: 67 test aplikasi + 5 test Worker (periksa ulang status CI sebelum demo).
+- Test: 79 test aplikasi + 5 test Worker (periksa ulang status CI sebelum demo).
