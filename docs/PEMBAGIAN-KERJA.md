@@ -253,7 +253,7 @@ Setiap anggota harus bisa menjawab:
 
 Dan kelompok harus lulus:
 
-- [ ] T1 Login 3 akun + akun salah ditolak
+- [ ] T1 Login 3 akun + akun salah ditolak - mode demo sudah lolos (3 akun masuk, password salah & akun asing ditolak); menunggu akun Firebase asli
 - [x] T2 WP = Tabel 7.2 sampai 4 desimal — `src/tests/acuan.test.js` (18/18 nilai S & ranking)
 - [x] T3 Bobot bukan 100% ditolak — `src/tests/acuan.test.js` (90% dan 110% ditolak)
 - [x] T4 Voting terkunci saat baru 2 DM kirim — `src/tests/acuan.test.js` (`cekGerbangVoting`)
@@ -262,9 +262,10 @@ Dan kelompok harus lulus:
 - [ ] T7 Hasil identik di 3 browser
 - [x] T8 Penilaian terkirim tidak bisa diubah — `worker/test/worker.test.js` (kiriman ulang ditolak `409`)
 - [x] T9 Ganti bobot 1 DM tidak mempengaruhi DM lain — `src/tests/acuan.test.js`
-- [ ] T10 Ekspor PDF = isi layar
+- [x] T10 Ekspor PDF = isi layar - `Page.printToPDF` 2 halaman, memuat Kandidat E dan 35 poin; `.tanpa-cetak` (komentar/form) tidak ikut tercetak
 
 Catatan: T2–T6, T8, T9 dicentang karena ada test otomatis yang menguncinya di `main`
-(79 test root + 5 test Worker). T1, T7, dan T10 belum dicentang karena butuh uji
-langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26),
-tiga browser berbeda, dan verifikasi visual ekspor PDF (T10) di layar - fitur S10 sudah dibuat di PR #32.
+(79 test root + 5 test Worker). T10 sudah dicentang lewat uji PDF. T1 dan T7 belum dicentang karena butuh uji
+langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26)
+dan tiga browser berbeda. T10 sudah diverifikasi di mode demo lewat PDF (2 halaman,
+E = 35 poin, komentar tidak tercetak); fitur S10 ada di PR #32.

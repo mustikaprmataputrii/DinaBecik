@@ -31,7 +31,9 @@ Alur keputusan mengikuti status acara:
 Draft  ->  Penilaian  ->  Voting  ->  Selesai
 ```
 
-- **Draft**: data acara dan kandidat tanggal masih disiapkan Sesepuh.
+- **Draft**: Sesepuh menyiapkan identitas acara dan daftar kandidat tanggal;
+  Wedding Organizer mengisi C2 (biaya), dan setiap DM mengisi nilai C1/C3/C4/C5
+  versinya sendiri.
 - **Penilaian**: ketiga DM mengatur bobot dan mengirim penilaian individual.
 - **Voting**: sistem menghitung konsensus setelah ketiga DM mengirim.
 - **Selesai**: hasil final terkunci dan terbaca identik di ketiga akun.
@@ -64,6 +66,29 @@ Data enam kandidat yang dipakai pada pengujian:
 | D | 2027-07-23 | Jumat Legi | 1 | 30 | 2 | 5 | 3 |
 | E | 2027-08-07 | Sabtu Legi | 5 | 40 | 4 | 5 | 5 |
 | F | 2027-08-21 | Sabtu Kliwon | 4 | 44 | 5 | 5 | 4 |
+
+### 3.2.1 Pembagian Wewenang Data (revisi dosen)
+
+Nilai kriteria tidak lagi dianggap satu angka bersama untuk semua DM. Setelah
+revisi dosen, sumber tiap kriteria dibagi sebagai berikut.
+
+| Data | Diisi oleh | Cakupan |
+|---|---|---|
+| Identitas hajatan & daftar kandidat tanggal | Sesepuh | Sinkron ke semua akun |
+| C2 biaya gedung + katering | Wedding Organizer | Sinkron ke semua akun |
+| C1, C3, C4, C5 | Masing-masing DM | Terpisah per DM |
+
+C1 tetap dihitung otomatis dari tanggal dan neptu mempelai sebagai acuan,
+tetapi setiap DM boleh menyesuaikannya pada skala 1–5. Dengan demikian, WP
+setiap DM memakai vektor nilainya sendiri ditambah C2 bersama dari WO.
+
+Tabel 3.1 di atas adalah **nilai acuan/default**. Selama tidak ada DM yang
+mengubah nilai, seluruh angka pada Tabel 3.2 (nilai S) dan Tabel 3.3 (poin
+Borda) tetap berlaku persis seperti sebelumnya. Jika seorang DM mengubah
+nilainya, hanya perhitungan DM tersebut yang berubah; nilai bersama pada
+dokumen kandidat tidak ikut tertimpa. Inilah yang membuat angka acuan E = 35
+tetap dapat dibuktikan ulang sekaligus mendukung penilaian yang berbeda
+antar-DM.
 
 ## 3.3 Pembobotan Kriteria per Decision Maker
 
@@ -242,8 +267,12 @@ Sistem dibangun sebagai aplikasi web React dengan dua mode data:
 
 Kedua mode memakai **kontrak adapter yang sama**, sehingga halaman tidak
 berubah saat sumber data diganti. Aturan keamanan Firestore bersifat
-*default deny*: penulisan data acara dan kandidat hanya untuk Sesepuh, dan
-`voting_hasil` tidak dapat ditulis klien sama sekali. Operasi yang tidak
+*default deny*: identitas acara dan daftar kandidat hanya dapat ditulis
+Sesepuh; field `biaya` (C2) hanya dapat ditulis Wedding Organizer; nilai
+C1/C3/C4/C5 disimpan di `nilai_dm/{uid}` dan hanya dapat dibaca/ditulis
+pemiliknya sebelum penilaian dikirim. `voting_hasil` tidak dapat ditulis
+klien sama sekali, dan rincian poin Borda hanya dapat dibaca Sesepuh. DM lain
+membaca ringkasan `pemenang_kode` pada dokumen acara. Operasi yang tidak
 boleh dilakukan klien dijalankan oleh Cloudflare Worker.
 
 Perhitungan WP dan Borda diletakkan di modul bersama (`src/shared/`) yang
