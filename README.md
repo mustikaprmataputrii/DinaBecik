@@ -113,7 +113,7 @@ DinaBecik/
     │   ├── kontrak.js            ← daftar fungsi wajib
     │   ├── index.js              ← TITIK GANTI adapter
     │   ├── mockAdapter.js        ← data tiruan + localStorage (mode demo)
-    │   └── firebaseAdapter.js    ← Firestore (20 fungsi, dipakai bila env terisi)
+    │   └── firebaseAdapter.js    ← Firestore (22 fungsi, dipakai bila env terisi)
     │
     ├── auth/                     ← [ALIA] login & hak akses
     ├── styles/                   ← [SRI] design token
@@ -203,7 +203,7 @@ Kalau ada yang merusak rumus, test langsung merah.
 | Lapisan data (mock + localStorage) | ✅ Selesai |
 | Scaffold React/Vite | ✅ Selesai |
 | Firebase Auth | ✅ Selesai (auto-switch, `firebaseAuth.js`) |
-| Firestore adapter (20 fungsi) | ✅ Selesai |
+| Firestore adapter (22 fungsi) | ✅ Selesai |
 | Cloudflare Worker + `firestore.rules` | ✅ Selesai |
 | Halaman wajib (7) | ✅ Selesai |
 | Halaman Kelola Data (input sendiri) | ✅ Selesai |

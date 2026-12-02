@@ -219,6 +219,40 @@ async function rollback(env, transaction) {
 }
 
 function codes(data, id) { return data.kode ?? id; }
+
+/**
+ * Nilai C1/C3/C4/C5 milik satu DM. Dokumen `acara/{acaraId}/nilai_dm/{uid}`
+ * menyimpan `nilai` berbentuk map { [kode]: { weton, gedung, cuaca, tamu } }.
+ * Bila DM belum menyimpan, dipakai acuan kandidat bersama.
+ */
+function nilaiDmUntuk(nilaiDmData, candidates) {
+  const tersimpan = nilaiDmData?.nilai ?? {};
+  return Object.fromEntries(candidates.map((item) => {
+    const kode = codes(item.data, item.id);
+    const nilai = tersimpan[kode] ?? {};
+    return [kode, {
+      weton: nilai.weton ?? item.data.skor_weton ?? item.data.skorWeton,
+      gedung: nilai.gedung ?? item.data.skor_gedung ?? item.data.gedung,
+      cuaca: nilai.cuaca ?? item.data.skor_cuaca ?? item.data.cuaca,
+      tamu: nilai.tamu ?? item.data.skor_tamu ?? item.data.tamu,
+    }];
+  }));
+}
+
+/** Vektor masukan hitungWP(): nilai milik DM + C2 bersama dari WO. */
+function vektorUntukDm(candidates, nilaiDm) {
+  return candidates.map((item) => {
+    const dasar = normalizeCandidate(item);
+    const nilai = nilaiDm[dasar.kode] ?? {};
+    return {
+      ...dasar,
+      weton: nilai.weton ?? dasar.weton,
+      gedung: nilai.gedung ?? dasar.gedung,
+      cuaca: nilai.cuaca ?? dasar.cuaca,
+      tamu: nilai.tamu ?? dasar.tamu,
+    };
+  });
+}
 function normalizeCandidate(item) {
   const d = item.data;
   return {
@@ -299,7 +333,13 @@ async function finalisasiVoting(env, acaraId) {
         dihitung_pada: timestamp,
       }, true);
     });
-    writes.push(updateWrite(event.name, { status: 'Selesai', selesai_pada: timestamp }, false, ['status', 'selesai_pada']));
+    writes.push(updateWrite(event.name, {
+      status: 'Selesai',
+      selesai_pada: timestamp,
+      // Ringkasan non-Borda: semua DM boleh membaca pemenang tanpa membuka
+      // rincian poin Borda yang khusus Sesepuh (frontend membaca pemenang_kode).
+      pemenang_kode: result.pemenang ?? null,
+    }, false, ['status', 'selesai_pada', 'pemenang_kode']));
     await commit(env, transaction, writes);
     return { status: 'Selesai', hasil: result };
   });
@@ -316,6 +356,7 @@ async function submitPenilaian(env, uid, acaraId) {
     const ownDocuments = await readDocuments(env, [ownPath], transaction);
     const bobotDocuments = await readDocuments(env, [bobotPath], transaction);
     const candidates = await readCollection(env, resource(env, eventPath), 'kandidat', transaction);
+    const nilaiDmDocs = await readDocuments(env, [`${eventPath}/nilai_dm/${uid}`], transaction);
     const assessments = await readCollection(env, resource(env, eventPath), 'penilaian', transaction);
     const results = await readCollection(env, resource(env, eventPath), 'voting_hasil', transaction);
     const profile = profiles.get(resource(env, profilePath))?.data;
@@ -330,7 +371,9 @@ async function submitPenilaian(env, uid, acaraId) {
     pastikanBiayaLengkap(candidates);
     if (results.length) throw new HttpError(409, 'Hasil voting sudah final.');
     const bobot = bobotDoc?.data.bobot ?? BOBOT_AWAL[profile.peran];
-    const wp = hitungWP(candidates.map(normalizeCandidate), bobot);
+    // C1/C3/C4/C5 dari nilai milik DM ini; C2 tetap biaya bersama dari WO.
+    const nilaiDm = nilaiDmUntuk(nilaiDmDocs.get(resource(env, `${eventPath}/nilai_dm/${uid}`))?.data, candidates);
+    const wp = hitungWP(vektorUntukDm(candidates, nilaiDm), bobot);
     const assessmentWrites = [updateWrite(resource(env, ownPath), {
       user_id: uid,
       peran: profile.peran,

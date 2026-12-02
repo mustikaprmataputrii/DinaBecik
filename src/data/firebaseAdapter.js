@@ -55,6 +55,7 @@ async function pastikanSesepuh() {
   return user;
 }
 
+/** Khusus Wedding Organizer: pemegang C2 (biaya gedung + katering). */
 async function pastikanWo() {
   const user = await usuarioActual();
   const data = await profil(user);
@@ -273,10 +274,82 @@ export async function getPenilaianDm(acaraId, userId) {
     const data = snap.data();
     if (data.status_kirim) return { statusKirim: true, hasil: data.hasil, waktuKirim: data.waktu_kirim };
   }
-  const [kandidat, bobot] = await Promise.all([getKandidat(acaraId), getBobotDm(acaraId, user.uid)]);
-  const vektor = kandidat.map((item) => ({ kode: item.kode ?? item.id, weton: item.skor_weton ?? item.skorWeton, biaya: item.biaya, gedung: item.skor_gedung ?? item.gedung, cuaca: item.skor_cuaca ?? item.cuaca, tamu: item.skor_tamu ?? item.tamu }));
+  const [kandidat, bobot, nilaiDm] = await Promise.all([
+    getKandidat(acaraId),
+    getBobotDm(acaraId, user.uid),
+    getNilaiDm(acaraId, user.uid),
+  ]);
+  // C1/C3/C4/C5 memakai nilai milik DM; C2 memakai biaya bersama dari WO.
+  const vektor = kandidat.map((item) => {
+    const kode = item.kode ?? item.id;
+    const nilai = nilaiDm[kode] ?? {};
+    return {
+      kode,
+      weton: nilai.weton ?? item.skor_weton ?? item.skorWeton,
+      biaya: item.biaya,
+      gedung: nilai.gedung ?? item.skor_gedung ?? item.gedung,
+      cuaca: nilai.cuaca ?? item.skor_cuaca ?? item.cuaca,
+      tamu: nilai.tamu ?? item.skor_tamu ?? item.tamu,
+    };
+  });
   const hasil = hitungWP(vektor, bobot);
   return { statusKirim: false, ...hasil, waktuKirim: null };
+}
+
+/**
+ * Nilai C1/C3/C4/C5 milik satu DM. Dokumen disimpan di
+ * `acara/{acaraId}/nilai_dm/{uid}` dengan field `nilai` berbentuk map
+ * { [kode]: { weton, gedung, cuaca, tamu } }.
+ * Fallback ke acuan kandidat bersama jika DM belum pernah menyimpan.
+ */
+export async function getNilaiDm(acaraId, userId) {
+  const user = await usuarioActual(userId);
+  const snap = await getDoc(doc(evento(acaraId), 'nilai_dm', user.uid));
+  const tersimpan = snap.exists() ? (snap.data().nilai ?? {}) : {};
+  const kandidat = await getKandidat(acaraId);
+  const hasil = {};
+  for (const item of kandidat) {
+    const kode = item.kode ?? item.id;
+    const nilai = tersimpan[kode] ?? {};
+    hasil[kode] = {
+      weton: nilai.weton ?? item.skor_weton ?? item.skorWeton,
+      gedung: nilai.gedung ?? item.skor_gedung ?? item.gedung,
+      cuaca: nilai.cuaca ?? item.skor_cuaca ?? item.cuaca,
+      tamu: nilai.tamu ?? item.skor_tamu ?? item.tamu,
+    };
+  }
+  return hasil;
+}
+
+/** Simpan nilai C1/C3/C4/C5 milik DM yang login (hanya dirinya sendiri). */
+export async function simpanNilaiDm(acaraId, userId, nilaiPerKandidat) {
+  const user = await usuarioActual(userId);
+  // Tolak bila penilaian DM ini sudah dikirim (nilai terkunci).
+  const penilaian = await getDoc(doc(evento(acaraId), 'penilaian', user.uid));
+  if (penilaian.exists() && penilaian.data().status_kirim === true) {
+    throw new Error('Penilaian sudah dikirim. Nilai C1/C3/C4/C5 tidak dapat diubah lagi.');
+  }
+  const kandidat = await getKandidat(acaraId);
+  const kodeValid = new Set(kandidat.map((item) => item.kode ?? item.id));
+  const bersih = {};
+  for (const [kode, baris] of Object.entries(nilaiPerKandidat ?? {})) {
+    if (!kodeValid.has(kode)) throw new Error(`Kandidat ${kode} tidak ditemukan.`);
+    const item = {};
+    for (const key of ['weton', 'gedung', 'cuaca', 'tamu']) {
+      const n = Number(baris?.[key]);
+      if (!Number.isFinite(n) || n < 1 || n > 5) {
+        throw new Error(`Nilai "${key}" pada kandidat ${kode} harus antara 1 sampai 5.`);
+      }
+      item[key] = Math.round(n);
+    }
+    bersih[kode] = item;
+  }
+  if (Object.keys(bersih).length === 0) throw new Error('Tidak ada nilai yang dikirim.');
+  await setDoc(doc(evento(acaraId), 'nilai_dm', user.uid), {
+    user_id: user.uid,
+    nilai: bersih,
+    diperbarui_pada: serverTimestamp(),
+  });
 }
 
 export async function kirimPenilaian(acaraId, userId) {
@@ -301,6 +374,21 @@ export async function mulaiPenilaian(acaraId = ACARA_DEMO_ID) {
 }
 
 export async function getHasilVoting(acaraId = ACARA_DEMO_ID) {
+  const user = await usuarioActual();
+  const { peran } = await profil(user);
+  // Rincian poin Borda khusus Sesepuh (aturan baca voting_hasil sama).
+  // DM lain mendapat ringkasan pemenang dari field `pemenang_kode` di acara.
+  if (peran !== 'sesepuh') {
+    const acara = await getAcara(acaraId);
+    if (!acara?.pemenang_kode) return null;
+    return {
+      jumlahKandidat: (await getKandidat(acaraId)).length,
+      rincian: [],
+      pemenang: acara.pemenang_kode,
+      seriTeratasi: false,
+      ringkas: true,
+    };
+  }
   let snap = await getDocs(collection(evento(acaraId), 'voting_hasil'));
   if (snap.empty && (await getAcara(acaraId))?.status === 'Voting') {
     await panggilWorker('finalize', acaraId);
