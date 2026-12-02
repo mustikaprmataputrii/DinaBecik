@@ -231,6 +231,13 @@ function normalizeCandidate(item) {
   };
 }
 
+/** C2 wajib sudah diisi WO (> 0) sebelum penilaian boleh dimulai/dikirim. */
+function pastikanBiayaLengkap(candidates) {
+  if (candidates.some((item) => !(Number(normalizeCandidate(item).biaya) > 0))) {
+    throw new HttpError(409, 'Biaya C2 semua kandidat harus diisi Wedding Organizer sebelum penilaian dimulai.');
+  }
+}
+
 async function withTransaction(env, action, attempts = 4) {
   for (let count = 0; count < attempts; count++) {
     const transaction = await startTransaction(env);
@@ -255,6 +262,7 @@ async function mulaiPenilaian(env, uid, acaraId) {
     if (event.data.status !== 'Draft') throw new HttpError(409, 'Acara bukan berstatus Draft.');
     const candidates = await readCollection(env, event.name, 'kandidat', transaction);
     if (candidates.length < 2) throw new HttpError(409, 'Minimal dua kandidat diperlukan.');
+    pastikanBiayaLengkap(candidates);
     await commit(env, transaction, [updateWrite(event.name, { status: 'Penilaian', mulai_penilaian_pada: new Date().toISOString() }, false, ['status', 'mulai_penilaian_pada'])]);
     return { status: 'Penilaian' };
   });
@@ -319,6 +327,7 @@ async function submitPenilaian(env, uid, acaraId) {
     if (own?.data.status_kirim === true) throw new HttpError(409, 'Penilaian sudah dikirim dan terkunci.');
     if (event.data.status !== 'Penilaian') throw new HttpError(409, 'Acara tidak sedang menerima penilaian.');
     if (candidates.length === 0) throw new HttpError(409, 'Belum ada kandidat.');
+    pastikanBiayaLengkap(candidates);
     if (results.length) throw new HttpError(409, 'Hasil voting sudah final.');
     const bobot = bobotDoc?.data.bobot ?? BOBOT_AWAL[profile.peran];
     const wp = hitungWP(candidates.map(normalizeCandidate), bobot);

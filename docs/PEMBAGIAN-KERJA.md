@@ -63,7 +63,7 @@ docs/EXCEL-ACUAN.md          ← dokumentasi hitungan Excel
 src/data/kontrak.js          ← daftar fungsi wajib
 src/data/index.js            ← titik ganti adapter
 src/data/mockAdapter.js      ← adapter demo saat Firebase belum dikonfigurasi
-src/data/firebaseAdapter.js  ← implementasi Firestore (19 fungsi kontrak)
+src/data/firebaseAdapter.js  ← implementasi Firestore (20 fungsi kontrak)
 src/auth/                    ← login & hak akses
 worker/src/index.js          ← backend tepercaya (Cloudflare Worker)
 firestore.rules              ← aturan keamanan Firestore
@@ -75,7 +75,7 @@ firestore.rules              ← aturan keamanan Firestore
 | # | Tugas | Target | Status |
 |---|---|---|---|
 | B1 | Buat Firebase project + 3 akun Auth | Minggu 2 | ✅ (dikonfirmasi Alia) |
-| B2 | Implementasi `firebaseAdapter.js` (19 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
+| B2 | Implementasi `firebaseAdapter.js` (20 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
 | B3 | Tulis Firestore rules (DM tidak bisa nilai atas nama lain) | Minggu 2 | ✅ (`firestore.rules`, default deny) |
 | B4 | Halaman login + hak akses per peran | Minggu 2 | ✅ (`firebaseAuth.js`, pembatasan peran) |
 | B5 | Status acara (Draft→Penilaian→Voting→Selesai) | Minggu 2–3 | ✅ (Worker + Dashboard) |
@@ -86,7 +86,7 @@ firestore.rules              ← aturan keamanan Firestore
 
 ### Kontrak yang WAJIB kamu patuhi
 
-Signature 19 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
+Signature 20 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
 membangun halaman di atas signature itu. Kalau kamu mengubahnya, frontend rusak.
 
 Semua fungsi **harus async**, meskipun datanya instan.
@@ -185,7 +185,7 @@ docs/panduan-proyek.pdf      ← acuan
 | N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | ✅ (`src/fixtures/dataUjiSeri.js`) |
 | N5 | Tulis latar belakang & landasan teori laporan | Minggu 2–3 | 🟡 Draf (`docs/laporan/BAB1-2-...md`) |
 | N6 | Susun slide presentasi | Minggu 4–5 | 🟡 Draf (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
-| N7 | Tulis naskah demo 7 menit | Minggu 5 | ⬜ |
+| N7 | Tulis naskah demo 7 menit | Minggu 5 | 🟡 Draf (`docs/laporan/NASKAH-DEMO-N7.md`) |
 | N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
 | N9 | Draf BAB 4 (hasil & pembahasan) — E = 35, poin Borda | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`) |
 | N10 | Draf BAB 5 (kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB5-kesimpulan.md`) |
