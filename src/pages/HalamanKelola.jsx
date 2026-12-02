@@ -113,10 +113,15 @@ export default function HalamanKelola({ sesi }) {
     ]);
     const { peta } = await ambilNilaiDm(ACARA_ID, userId, k);
 
+    const menunggu = new Set(
+      k.filter((item) => !(Number(item.biaya) > 0)).map((item) => item.kode)
+    );
+    for (const kode of daftarMenungguBiayaWo(ACARA_ID)) menunggu.add(kode);
+
     setAcara(a);
     setKandidat(k);
     setPenilaianTerkunci(Boolean(p?.statusKirim));
-    setMenungguBiaya(daftarMenungguBiayaWo(ACARA_ID));
+    setMenungguBiaya(menunggu);
 
     setFormAcara({
       nama_acara: a?.nama_acara ?? '',
@@ -126,7 +131,9 @@ export default function HalamanKelola({ sesi }) {
     });
 
     setFormBiaya(
-      Object.fromEntries(k.map((item) => [item.kode, item.biaya != null ? String(item.biaya) : '']))
+      Object.fromEntries(
+        k.map((item) => [item.kode, Number(item.biaya) > 0 ? String(item.biaya) : ''])
+      )
     );
     setFormNilai(peta);
     setMemuat(false);

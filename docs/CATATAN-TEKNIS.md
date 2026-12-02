@@ -97,7 +97,7 @@ Pemilihan adapter otomatis di `src/data/index.js` berdasarkan
 diubah saat berpindah backend; tanpa konfigurasi, `mockAdapter` dipakai untuk
 pengembangan UI dan demo lokal.
 
-**Kontrak lengkap:** `src/data/kontrak.js` (19 fungsi), dikunci
+**Kontrak lengkap:** `src/data/kontrak.js` (20 fungsi), dikunci
 `src/tests/kontrak.test.js`.
 
 ---

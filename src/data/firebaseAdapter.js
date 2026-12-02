@@ -55,6 +55,13 @@ async function pastikanSesepuh() {
   return user;
 }
 
+async function pastikanWo() {
+  const user = await usuarioActual();
+  const data = await profil(user);
+  if (data.peran !== 'wo') throw new Error('Hanya Wedding Organizer yang boleh mengisi biaya C2.');
+  return user;
+}
+
 function kandidatDariFirestore(item) {
   const data = item.data();
   return {
@@ -69,19 +76,22 @@ function kandidatDariFirestore(item) {
   };
 }
 
-function kandidatUntukDisimpan(item) {
-  return {
+function kandidatUntukDisimpan(item, { sertakanBiaya = true } = {}) {
+  const data = {
     kode: item.kode,
     tanggal: item.tanggal,
     hari: item.hari,
     pasaran: item.pasaran,
     neptu_weton_h: item.neptuWetonH,
     skor_weton: item.skorWeton,
-    biaya: Number(item.biaya),
     skor_gedung: Number(item.gedung),
     skor_cuaca: Number(item.cuaca),
     skor_tamu: Number(item.tamu),
   };
+  // C2 hanya boleh ditulis Wedding Organizer. Saat Sesepuh mengubah tanggal,
+  // field biaya sengaja tidak dikirim supaya harga dari WO tidak tertimpa.
+  if (sertakanBiaya) data.biaya = Number(item.biaya);
+  return data;
 }
 
 async function pastikanBisaKelola(acaraId) {
@@ -92,6 +102,19 @@ async function pastikanBisaKelola(acaraId) {
   const terkirim = await getDocs(collection(evento(acaraId), 'penilaian'));
   if (terkirim.docs.some((item) => item.data().status_kirim === true)) {
     throw new Error('Data tidak dapat diubah setelah ada DM mengirim penilaian.');
+  }
+  return acara;
+}
+
+/** WO hanya boleh mengubah C2, dan hanya selama Draft sebelum ada kiriman. */
+async function pastikanBisaKelolaWo(acaraId) {
+  await pastikanWo();
+  const acara = await getAcara(acaraId);
+  if (!acara) throw new Error('Acara tidak ditemukan.');
+  if (acara.status !== 'Draft') throw new Error('Biaya C2 hanya dapat diubah saat status Draft.');
+  const terkirim = await getDocs(collection(evento(acaraId), 'penilaian'));
+  if (terkirim.docs.some((item) => item.data().status_kirim === true)) {
+    throw new Error('Biaya C2 tidak dapat diubah setelah ada DM mengirim penilaian.');
   }
   return acara;
 }
@@ -110,11 +133,12 @@ async function panggilWorker(endpoint, acaraId) {
   return data;
 }
 
-function periksaNilaiKandidat(baris) {
+function periksaNilaiKandidat(baris, { biayaBolehKosong = false } = {}) {
   if (!baris?.tanggal || Number.isNaN(new Date(`${baris.tanggal}T00:00:00`).getTime())) {
     throw new Error('Tanggal kandidat tidak valid.');
   }
-  if (!Number.isFinite(Number(baris.biaya)) || Number(baris.biaya) <= 0) {
+  const biaya = Number(baris.biaya);
+  if (!Number.isFinite(biaya) || (biayaBolehKosong ? biaya < 0 : biaya <= 0)) {
     throw new Error('Biaya harus berupa angka lebih besar dari 0.');
   }
   for (const key of ['gedung', 'cuaca', 'tamu']) {
@@ -154,7 +178,7 @@ export async function simpanAcara(acaraId = ACARA_DEMO_ID, patch = {}) {
   for (const item of kandidatSnap.docs) {
     const old = kandidatDariFirestore(item);
     const lengkap = lengkapiKandidatWeton({ kode: old.kode, tanggal: old.tanggal, biaya: old.biaya, gedung: old.gedung, cuaca: old.cuaca, tamu: old.tamu }, acara.neptu_pria, acara.neptu_wanita);
-    batch.update(item.ref, kandidatUntukDisimpan(lengkap));
+    batch.update(item.ref, kandidatUntukDisimpan(lengkap, { sertakanBiaya: false }));
   }
   await batch.commit();
   return { ...acara, id: acaraId };
@@ -162,15 +186,23 @@ export async function simpanAcara(acaraId = ACARA_DEMO_ID, patch = {}) {
 
 export async function tambahKandidat(acaraId = ACARA_DEMO_ID, baris = {}) {
   const acara = await pastikanBisaKelola(acaraId);
-  periksaNilaiKandidat(baris);
+  // Biaya C2 tidak diterima dari Sesepuh: hanya WO yang mengisinya.
+  const bersih = {
+    tanggal: baris.tanggal,
+    biaya: 0,
+    gedung: baris.gedung ?? 3,
+    cuaca: baris.cuaca ?? 3,
+    tamu: baris.tamu ?? 3,
+  };
+  periksaNilaiKandidat(bersih, { biayaBolehKosong: true });
   const ref = collection(evento(acaraId), 'kandidat');
   const snap = await getDocs(ref);
-  if (snap.docs.some((item) => item.get('tanggal') === baris.tanggal)) throw new Error('Tanggal kandidat sudah digunakan.');
+  if (snap.docs.some((item) => item.get('tanggal') === bersih.tanggal)) throw new Error('Tanggal kandidat sudah digunakan.');
   const used = new Set(snap.docs.map((item) => item.get('kode') ?? item.id));
   const kode = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((value) => !used.has(value)) ?? `K${snap.size + 1}`;
   const kandidat = lengkapiKandidatWeton({
-    kode, tanggal: baris.tanggal, biaya: Number(baris.biaya),
-    gedung: Number(baris.gedung), cuaca: Number(baris.cuaca), tamu: Number(baris.tamu),
+    kode, tanggal: bersih.tanggal, biaya: bersih.biaya,
+    gedung: Number(bersih.gedung), cuaca: Number(bersih.cuaca), tamu: Number(bersih.tamu),
   }, acara.neptu_pria, acara.neptu_wanita);
   await setDoc(doc(ref, kode), kandidatUntukDisimpan(kandidat));
   return kandidat;
@@ -182,13 +214,30 @@ export async function ubahKandidat(acaraId = ACARA_DEMO_ID, kode, patch = {}) {
   const snap = await getDoc(ref);
   if (!snap.exists()) throw new Error(`Kandidat ${kode} tidak ditemukan.`);
   const current = kandidatDariFirestore(snap);
-  const gabung = { ...current, ...patch, kode };
-  periksaNilaiKandidat(gabung);
+  // Abaikan biaya dari pemanggil: C2 hanya boleh berubah lewat simpanBiayaKandidat (WO).
+  const { biaya: _biayaDiabaikan, ...patchAman } = patch ?? {};
+  const biayaSaatIni = Number.isFinite(Number(current.biaya)) ? Number(current.biaya) : 0;
+  const gabung = { ...current, ...patchAman, kode, biaya: biayaSaatIni };
+  periksaNilaiKandidat(gabung, { biayaBolehKosong: true });
   const all = await getKandidat(acaraId);
   if (all.some((item) => item.kode !== kode && item.tanggal === gabung.tanggal)) throw new Error('Tanggal kandidat sudah digunakan.');
-  const lengkap = lengkapiKandidatWeton({ kode, tanggal: gabung.tanggal, biaya: Number(gabung.biaya), gedung: Number(gabung.gedung), cuaca: Number(gabung.cuaca), tamu: Number(gabung.tamu) }, acara.neptu_pria, acara.neptu_wanita);
-  await updateDoc(ref, kandidatUntukDisimpan(lengkap));
+  const lengkap = lengkapiKandidatWeton({ kode, tanggal: gabung.tanggal, biaya: biayaSaatIni, gedung: Number(gabung.gedung), cuaca: Number(gabung.cuaca), tamu: Number(gabung.tamu) }, acara.neptu_pria, acara.neptu_wanita);
+  await updateDoc(ref, kandidatUntukDisimpan(lengkap, { sertakanBiaya: false }));
   return lengkap;
+}
+
+/** Simpan C2 (biaya gedung + katering). Hanya WO, dan hanya field biaya. */
+export async function simpanBiayaKandidat(acaraId = ACARA_DEMO_ID, kode, biaya) {
+  await pastikanBisaKelolaWo(acaraId);
+  const nilai = Number(biaya);
+  if (!Number.isFinite(nilai) || nilai <= 0) {
+    throw new Error('Biaya harus berupa angka lebih besar dari 0 (dalam juta rupiah).');
+  }
+  const ref = doc(collection(evento(acaraId), 'kandidat'), kode);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error(`Kandidat ${kode} tidak ditemukan.`);
+  await updateDoc(ref, { biaya: nilai, diperbarui_pada: serverTimestamp() });
+  return { ...kandidatDariFirestore(snap), biaya: nilai };
 }
 
 export async function hapusKandidat(acaraId = ACARA_DEMO_ID, kode) {

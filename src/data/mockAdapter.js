@@ -84,6 +84,27 @@ function simpanState() {
 const jeda = () => new Promise((r) => setTimeout(r, 30));
 
 /* ---------------------------------------------------------------------------
+ *  Hak akses peran (mode demo)
+ * ------------------------------------------------------------------------- */
+
+/** Sesi demo dibaca dari sessionStorage yang ditulis src/auth/mockAuth.js. */
+function peranSekarang() {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const mentah = sessionStorage.getItem('dina-becik-sesi');
+    return mentah ? JSON.parse(mentah)?.peran ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+function pastikanPeran(peran, aksi) {
+  if (peranSekarang() !== peran) {
+    throw new Error(`Hanya ${peran === 'wo' ? 'Wedding Organizer' : 'Sesepuh'} yang boleh ${aksi}.`);
+  }
+}
+
+/* ---------------------------------------------------------------------------
  *  Utilitas internal
  * ------------------------------------------------------------------------- */
 
@@ -125,7 +146,7 @@ function batalkanPenilaian() {
 }
 
 /** Validasi satu baris kandidat. Melempar Error dengan pesan yang jelas. */
-function periksaKandidat(baris, kodeDikecualikan = null) {
+function periksaKandidat(baris, kodeDikecualikan = null, { biayaBolehKosong = false } = {}) {
   if (!baris.tanggal) throw new Error('Tanggal kandidat wajib diisi.');
   if (Number.isNaN(new Date(`${baris.tanggal}T00:00:00`).getTime())) {
     throw new Error('Tanggal kandidat tidak valid.');
@@ -136,7 +157,8 @@ function periksaKandidat(baris, kodeDikecualikan = null) {
   if (kembar) {
     throw new Error(`Tanggal itu sudah dipakai kandidat ${kembar.kode}. Pilih tanggal lain.`);
   }
-  if (!Number.isFinite(Number(baris.biaya)) || Number(baris.biaya) <= 0) {
+  const biaya = Number(baris.biaya);
+  if (!Number.isFinite(biaya) || (biayaBolehKosong ? biaya < 0 : biaya <= 0)) {
     throw new Error('Biaya harus berupa angka lebih besar dari 0 (dalam juta rupiah).');
   }
   for (const key of ['gedung', 'cuaca', 'tamu']) {
@@ -201,18 +223,27 @@ export async function simpanAcara(_acaraId, patch) {
 /**
  * Tambah kandidat tanggal. Skor weton (C1) TIDAK diinput — dihitung dari
  * tanggal + neptu mempelai lewat lengkapiKandidatWeton().
+ * Biaya C2 sengaja dikosongkan (0): hanya Wedding Organizer yang mengisinya.
  */
 export async function tambahKandidat(_acaraId, baris) {
   await jeda();
-  periksaKandidat(baris);
+  pastikanPeran('sesepuh', 'menambah kandidat');
+  const bersih = {
+    tanggal: baris?.tanggal,
+    biaya: 0,
+    gedung: baris?.gedung ?? 3,
+    cuaca: baris?.cuaca ?? 3,
+    tamu: baris?.tamu ?? 3,
+  };
+  periksaKandidat(bersih, null, { biayaBolehKosong: true });
   const lengkap = lengkapiKandidatWeton(
     {
       kode: kodeBerikut(),
-      tanggal: baris.tanggal,
-      biaya: Number(baris.biaya),
-      gedung: Number(baris.gedung),
-      cuaca: Number(baris.cuaca),
-      tamu: Number(baris.tamu),
+      tanggal: bersih.tanggal,
+      biaya: bersih.biaya,
+      gedung: Number(bersih.gedung),
+      cuaca: Number(bersih.cuaca),
+      tamu: Number(bersih.tamu),
     },
     state.acara.neptu_pria,
     state.acara.neptu_wanita
@@ -224,20 +255,25 @@ export async function tambahKandidat(_acaraId, baris) {
   return { ...lengkap };
 }
 
-/** Ubah satu kandidat. Kode kandidat tidak berubah. */
+/**
+ * Ubah tanggal/nilai bersama satu kandidat (khusus Sesepuh).
+ * `biaya` selalu diabaikan agar C2 milik WO tidak tertimpa.
+ */
 export async function ubahKandidat(_acaraId, kode, patch) {
   await jeda();
+  pastikanPeran('sesepuh', 'mengubah kandidat');
   const indeks = state.kandidat.findIndex((k) => k.kode === kode);
   if (indeks < 0) throw new Error(`Kandidat ${kode} tidak ditemukan.`);
 
-  const gabung = { ...state.kandidat[indeks], ...patch };
-  periksaKandidat(gabung, kode);
+  const { biaya: _biayaDiabaikan, ...patchAman } = patch ?? {};
+  const gabung = { ...state.kandidat[indeks], ...patchAman };
+  periksaKandidat(gabung, kode, { biayaBolehKosong: true });
 
   const lengkap = lengkapiKandidatWeton(
     {
       kode,
       tanggal: gabung.tanggal,
-      biaya: Number(gabung.biaya),
+      biaya: Number(state.kandidat[indeks].biaya),
       gedung: Number(gabung.gedung),
       cuaca: Number(gabung.cuaca),
       tamu: Number(gabung.tamu),
@@ -252,9 +288,33 @@ export async function ubahKandidat(_acaraId, kode, patch) {
   return { ...lengkap };
 }
 
+/**
+ * Simpan biaya gedung + katering (C2). Khusus Wedding Organizer; peran lain
+ * hanya membaca nilai yang sama dari kandidat bersama.
+ */
+export async function simpanBiayaKandidat(_acaraId, kode, biaya) {
+  await jeda();
+  pastikanPeran('wo', 'mengisi biaya C2');
+  const nilai = Number(biaya);
+  if (!Number.isFinite(nilai) || nilai <= 0) {
+    throw new Error(`Biaya kandidat ${kode} harus berupa angka lebih besar dari 0 (dalam juta rupiah).`);
+  }
+  const indeks = state.kandidat.findIndex((k) => k.kode === kode);
+  if (indeks < 0) throw new Error(`Kandidat ${kode} tidak ditemukan.`);
+  if (Object.values(state.terkirim).some(Boolean)) {
+    throw new Error('Biaya C2 tidak dapat diubah setelah ada DM mengirim penilaian.');
+  }
+
+  state.kandidat[indeks] = { ...state.kandidat[indeks], biaya: nilai };
+  batalkanPenilaian();
+  simpanState();
+  return { ...state.kandidat[indeks] };
+}
+
 /** Hapus kandidat. Minimal 2 kandidat harus tersisa agar WP bermakna. */
 export async function hapusKandidat(_acaraId, kode) {
   await jeda();
+  pastikanPeran('sesepuh', 'menghapus kandidat');
   if (state.kandidat.length <= 2) {
     throw new Error('Minimal 2 kandidat harus ada. Tambah kandidat lain sebelum menghapus.');
   }
@@ -302,6 +362,9 @@ export async function mulaiPenilaian(_acaraId) {
   }
   if (state.kandidat.length < 2) {
     throw new Error('Minimal dua kandidat diperlukan.');
+  }
+  if (state.kandidat.some((k) => !(Number(k.biaya) > 0))) {
+    throw new Error('Biaya C2 semua kandidat harus diisi Wedding Organizer sebelum penilaian dimulai.');
   }
   state.acara.status = STATUS_ACARA.PENILAIAN;
   simpanState();
