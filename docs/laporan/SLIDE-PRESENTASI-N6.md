@@ -51,6 +51,18 @@ Tujuan: memilih satu tanggal terbaik dari beberapa kandidat melalui penilaian mu
 
 **Catatan penyaji:** Angka ini sudah final — bobot dikunci 16 November 2026 dan dijaga unit test (`validasi bobot` di `src/tests/acuan.test.js`).
 
+**Siapa mengisi apa (revisi dosen):**
+
+| Data | Diisi oleh | Sifat |
+|---|---|---|
+| Identitas hajatan & daftar kandidat tanggal | Sesepuh | Sinkron ke semua akun |
+| C2 biaya gedung + katering | Wedding Organizer | Sinkron ke semua akun |
+| C1, C3, C4, C5 | Setiap DM mengisi versinya sendiri | Terpisah per DM |
+
+C1 weton tetap dihitung otomatis dari tanggal + neptu mempelai sebagai acuan/nilai awal,
+lalu boleh disesuaikan tiap DM. Nilai C1/C3/C4/C5 milik DM itulah yang dipakai menghitung
+WP DM tersebut, digabung C2 bersama dari WO.
+
 ## Slide 5 — Weton dan Neptu
 
 1. Tentukan hari dan pasaran dari tanggal kandidat.
@@ -103,11 +115,17 @@ Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
 - Penilaian yang sudah dikirim terkunci.
 - Backend menghitung dan menyimpan hasil final satu kali; ketiga akun membaca hasil yang sama.
 
+- Menu **Konsensus** dan perhitungan Weighted Borda hanya tampil di akun **Sesepuh**.
+- Orang Tua dan WO melihat ringkasan tanggal terpilih di Dashboard dan Riwayat, tanpa rincian poin Borda.
+- Komentar Decision Maker ada di halaman **Riwayat** per keputusan; ketiga DM boleh membaca dan menulis.
+
 **Catatan penyaji:** Uji T6 memakai data khusus. Fixture N4 dan sheet `Uji_Seri` Excel merupakan data uji terpisah; samakan angka yang ditampilkan di materi final dengan Agni.
 
 ## Slide 9 — Aplikasi dan Pengujian
 
-**Alur aplikasi:** Persiapan acara → login tiga peran → atur bobot → hitung WP → kirim penilaian → gerbang voting → Weighted Borda → hasil bersama.
+**Alur aplikasi:** Persiapan acara → login tiga peran → atur bobot → isi nilai C1/C3/C4/C5 masing-masing DM → hitung WP → kirim penilaian → gerbang voting → Weighted Borda → hasil bersama.
+
+**Catatan penyaji:** Angka contoh di slide 5–7 masih memakai **baseline Tabel 7.1–7.3** (nilai kriteria bersama per kandidat). Setelah Excel Acuan dihitung ulang untuk nilai per-DM (issue #40), angka final diselaraskan lewat issue #42.
 
 - Data acuan Excel: **28 PASS**.
 - Test aplikasi: **67 lulus** (51 acuan + 13 skenario seri + 3 kontrak).
