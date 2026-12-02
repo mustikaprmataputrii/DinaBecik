@@ -257,7 +257,7 @@ Validasi memakai dua pembanding independen:
 1. **Excel acuan** yang menghitung skenario yang sama dengan rumus Excel
    murni. Berkas ini punya sheet pemeriksaan otomatis dan harus berbunyi
    `SEMUA CEK LOLOS (28 PASS)` sebelum dipakai sebagai pembanding.
-2. **Unit test otomatis** yang mengunci angka acuan. Total **67 test**:
+2. **Unit test otomatis** yang mengunci angka acuan. Total **79 test**:
 
 | Berkas | Jumlah | Yang dikunci |
 |---|---|---|
