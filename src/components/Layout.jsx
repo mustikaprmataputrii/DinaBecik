@@ -13,6 +13,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { logout } from '../auth/index.js';
 import { URUTAN_DM, DECISION_MAKERS } from '../shared/constants.js';
 import LatarBudaya from './LatarBudaya.jsx';
+import LambangDinaBecik from './LambangDinaBecik.jsx';
 
 const MENU = [
   { ke: '/dashboard', label: 'Dashboard' },
@@ -48,10 +49,9 @@ export default function Layout({ sesi, onLogout, children }) {
             {/* Identitas aplikasi */}
             <Link to="/dashboard" className="group flex items-center gap-3">
               <span
-                aria-hidden="true"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-emas-500/60 bg-gradient-to-br from-emas-400 to-emas-600 font-judul text-base font-bold text-sogan-900 shadow-md transition group-hover:from-emas-300 group-hover:to-emas-500"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-emas-500/60 bg-gradient-to-br from-emas-400 to-emas-600 text-sogan-900 shadow-md transition group-hover:from-emas-300 group-hover:to-emas-500"
               >
-                DB
+                <LambangDinaBecik ukuran={24} />
               </span>
               <span>
                 <span className="block font-judul text-lg font-semibold leading-tight text-emas-100">

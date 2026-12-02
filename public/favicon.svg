@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dina Becik">
-  <rect width="64" height="64" rx="12" fill="#3a2718" />
-  <rect x="3.5" y="3.5" width="57" height="57" rx="9.5" fill="none" stroke="#d99a1e" stroke-width="1.5" />
-  <text
-    x="32"
-    y="43"
-    text-anchor="middle"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="27"
-    font-weight="700"
-    letter-spacing="0.5"
-    fill="#d99a1e"
-  >DB</text>
+  <title>Dina Becik</title>
+  <rect width="64" height="64" rx="14" fill="#3a2718" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#d99a1e" stroke-width="1.5" opacity="0.45" />
+  <g transform="translate(32 33.5) scale(0.8) translate(-32 -33.5)">
+    <path
+      d="M32 7c1 7.6 4.6 13.6 9.2 20.4C47.7 36.6 55 44.4 55 49c0 5.8-10.3 9.4-23 9.4S9 54.8 9 49c0-4.6 7.3-12.4 13.8-21.6C27.4 20.6 31 14.6 32 7Z
+         M32 27.5c1.5 4.9 7.6 9.8 7.6 16.2 0 5.7-3.4 8.7-7.6 8.7s-7.6-3-7.6-8.7c0-6.4 6.1-11.3 7.6-16.2Z"
+      fill="#e9b23a"
+      fill-rule="evenodd"
+    />
+  </g>
 </svg>

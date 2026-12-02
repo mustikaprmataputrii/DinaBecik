@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../auth/index.js';
 import LatarBudaya from '../components/LatarBudaya.jsx';
+import LambangDinaBecik from '../components/LambangDinaBecik.jsx';
 
 export default function HalamanLogin({ onLogin }) {
   const navigate = useNavigate();
@@ -50,10 +51,9 @@ export default function HalamanLogin({ onLogin }) {
         {/* ---------- Identitas di atas kartu ---------- */}
         <div className="mb-4 flex items-center justify-center gap-3">
           <span
-            aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center rounded-lg border border-emas-400/70 bg-gradient-to-br from-emas-300 to-emas-600 font-judul text-base font-bold text-sogan-900 shadow-lg"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-emas-400/70 bg-gradient-to-br from-emas-300 to-emas-600 text-sogan-900 shadow-lg"
           >
-            DB
+            <LambangDinaBecik ukuran={26} />
           </span>
           <div>
             <h1 className="font-judul text-xl font-semibold leading-tight text-emas-100 drop-shadow">
