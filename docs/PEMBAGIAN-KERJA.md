@@ -187,8 +187,7 @@ docs/panduan-proyek.pdf      ← acuan
 | N6 | Susun slide presentasi | Minggu 4–5 | 🟡 Draf (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
 | N7 | Tulis naskah demo 7 menit | Minggu 5 | 🟡 Draf (`docs/laporan/NASKAH-DEMO-N7.md`) |
 | N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
-| N9 | Draf BAB 4 (hasil & pembahasan) — E = 35, poin Borda | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`) |
-| N10 | Draf BAB 5 (kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB5-kesimpulan.md`) |
+| N9 | Draf BAB 4 & BAB 5 (hasil, pembahasan, kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
 
 ### Catatan penting untuk kamu
 
@@ -260,4 +259,4 @@ Dan kelompok harus lulus:
 Catatan: T2–T6, T8, T9 dicentang karena ada test otomatis yang menguncinya di `main`
 (67 test root + 5 test Worker). T1, T7, dan T10 belum dicentang karena butuh uji
 langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26),
-tiga browser berbeda, dan ekspor PDF (S10) yang belum dibuat.
+tiga browser berbeda, dan verifikasi visual ekspor PDF (T10) di layar - fitur S10 sudah dibuat di PR #32.

@@ -1,4 +1,4 @@
-﻿# BAB 5 KESIMPULAN
+# BAB 5 KESIMPULAN
 
 ## 5.1 Hasil akhir
 

@@ -1,7 +1,12 @@
-﻿# BAB 4 HASIL & PEMBAHASAN
+# BAB 4 HASIL & PEMBAHASAN
 
 > Status: draf (N9, Minggu 4). Angka di bab ini diambil dari hasil uji di
-> `main` (`f0cf0db`): 67 test aplikasi, 5 test Worker, dan uji logika Worker dengan Firestore tiruan pada alur penilaian-voting.
+> `main`: 67 test aplikasi, 5 test Worker, dan uji logika Worker dengan Firestore tiruan pada alur penilaian-voting.
+>
+> **Catatan revisi dosen:** tabel WP/Borda di bab ini masih memakai baseline
+> Tabel 7.1-7.3 (nilai C1/C3/C4/C5 bersama per kandidat). Setelah Excel Acuan
+> dihitung ulang untuk nilai per-DM (issue #40), angka di Tabel 4.2/4.3 perlu
+> diselaraskan kembali lewat issue #42.
 
 ## 4.1 Hasil eksperimen
 
