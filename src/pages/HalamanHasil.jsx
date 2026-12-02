@@ -14,19 +14,18 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import Kartu, { JudulKartu, BlokTeks } from '../components/Kartu.jsx';
 import BadgeStatus from '../components/BadgeStatus.jsx';
 import BadgeWeton from '../components/BadgeWeton.jsx';
 import GrafikBorda from '../components/GrafikBorda.jsx';
-import PanelKomentar from '../components/PanelKomentar.jsx';
 import {
   getAcara,
   getKandidat,
   getStatusSemuaDm,
   getHasilVoting,
 } from '../data/index.js';
-import { cekGerbangVoting, poinBorda } from '../shared/borda.js';
+import { cekGerbangVoting } from '../shared/borda.js';
 import {
   BOBOT_JABATAN,
   DECISION_MAKERS,
@@ -46,9 +45,10 @@ const ACARA_DEFAULT = 'acara-demo-2027';
 
 export default function HalamanHasil({ sesi }) {
   // /hasil menampilkan acara contoh; /hasil/:acaraId dipakai dari Riwayat
-  // supaya tombol "Lihat hasil" membuka acara yang benar, bukan selalu acara contoh.
-  const { acaraId } = useParams();
-  const acaraIdAktif = acaraId || ACARA_DEFAULT;
+  // supaya tombol rincian konsensus membuka acara yang benar.
+  const { acaraId: paramAcaraId } = useParams();
+  const acaraId = paramAcaraId || ACARA_DEFAULT;
+  const adalahSesepuh = sesi?.peran === 'sesepuh';
 
   const [acara, setAcara] = useState(null);
   const [kandidat, setKandidat] = useState([]);
@@ -57,13 +57,14 @@ export default function HalamanHasil({ sesi }) {
   const [memuat, setMemuat] = useState(true);
 
   useEffect(() => {
+    if (!adalahSesepuh) return;
     let batal = false;
     (async () => {
       const [a, k, s, h] = await Promise.all([
-        getAcara(acaraIdAktif),
-        getKandidat(acaraIdAktif),
-        getStatusSemuaDm(acaraIdAktif),
-        getHasilVoting(acaraIdAktif),
+        getAcara(acaraId),
+        getKandidat(acaraId),
+        getStatusSemuaDm(acaraId),
+        getHasilVoting(acaraId),
       ]);
       if (batal) return;
       setAcara(a);
@@ -75,13 +76,18 @@ export default function HalamanHasil({ sesi }) {
     return () => {
       batal = true;
     };
-  }, [acaraIdAktif]);
+  }, [acaraId, adalahSesepuh]);
 
   const gerbang = useMemo(() => cekGerbangVoting(statusDm ?? {}), [statusDm]);
   const petaKandidat = useMemo(
     () => Object.fromEntries(kandidat.map((k) => [k.kode, k])),
     [kandidat]
   );
+
+  // Halaman Konsensus & perhitungan Weighted Borda khusus akun Sesepuh.
+  if (!adalahSesepuh) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const pemenang = hasil?.rincian?.find((r) => r.rankingFinal === 1) ?? null;
   const jumlahKandidat = hasil?.jumlahKandidat ?? kandidat.length;
@@ -489,8 +495,18 @@ export default function HalamanHasil({ sesi }) {
         <GrafikBorda rincian={hasil.rincian} maksPoin={maksPoin} />
       </Kartu>
 
-      {/* ================= KOMENTAR DM (S12) ================= */}
-      <PanelKomentar acaraId={acaraIdAktif} sesi={sesi} />
+      {/* ================= CATATAN KOMENTAR (dipindah ke Riwayat) ================= */}
+      <BlokTeks judul="Komentar Decision Maker" ikon="💬" className="tanpa-cetak">
+        Ruang komentar dan catatan diskusi dari ketiga decision maker untuk masing-masing keputusan
+        kini tersedia di halaman{' '}
+        <Link
+          to="/riwayat"
+          className="font-semibold text-emas-700 underline decoration-emas-400/60 hover:text-emas-800"
+        >
+          Riwayat Keputusan →
+        </Link>
+        .
+      </BlokTeks>
 
       {/* ================= JEJAK PERHITUNGAN ================= */}
       <BlokTeks judul="Cara membaca hasil" ikon="◈">
