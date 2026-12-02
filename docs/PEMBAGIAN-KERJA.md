@@ -184,18 +184,26 @@ docs/panduan-proyek.pdf      ← acuan
 | N3 | Verifikasi data dummy 6 kandidat Tabel 7.1 | Minggu 1 | ✅ |
 | N4 | Tambah data uji skenario SERI (untuk T6) | Minggu 1 | ✅ (`src/fixtures/dataUjiSeri.js`) |
 | N5 | Tulis latar belakang & landasan teori laporan | Minggu 2–3 | 🟡 Draf (`docs/laporan/BAB1-2-...md`) |
-| N6 | Susun slide presentasi | Minggu 4–5 | 🟡 Draf (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
-| N7 | Tulis naskah demo 7 menit | Minggu 5 | 🟡 Draf (`docs/laporan/NASKAH-DEMO-N7.md`) |
+| N6 | Susun slide presentasi | Minggu 4–5 | 🟡 Draf PR #39 (`docs/laporan/SLIDE-PRESENTASI-N6.md`) |
+| N7 | Tulis naskah demo 7 menit | Minggu 5 | 🟡 Draf PR #37 (`docs/laporan/NASKAH-DEMO-N7.md`) |
 | N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
 | N9 | Draf BAB 4 & BAB 5 (hasil, pembahasan, kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
+| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | 🟡 Berjalan: docs teknis/pembagian kerja; fixture/angka acuan menunggu Excel final Agni (#40) |
 
 ### Catatan penting untuk kamu
 
-⚠️ **Jangan mengubah `src/fixtures/dataAcuan.js`.** File itu dikunci oleh 51 unit
-test. Jika diubah, test merah dan seluruh kelompok terblokir.
+⚠️ **Jangan mengubah `src/fixtures/dataAcuan.js` sendirian saat revisi acuan.**
+File itu dikunci test; sinkronkan dengan Excel Acuan final Agni (#40) dan perbarui
+fixture + test + dokumen secara terkoordinasi.
 
 Jika butuh data uji baru (misalnya skenario seri), buat file **terpisah**:
-`src/fixtures/dataUjiSeri.js`
+`src/fixtures/dataUjiSeri.js`.
+
+**Revisi dosen:** Kelola Data dibagi per peran — Sesepuh mengisi identitas hajatan &
+kandidat, Wedding Organizer mengisi C2 (biaya), dan setiap DM mengisi C1/C3/C4/C5 versinya
+sendiri (C1 weton otomatis menjadi acuan/nilai awal yang boleh disesuaikan). Konsensus &
+Weighted Borda hanya tampil di akun Sesepuh; komentar DM ada di halaman Riwayat per
+keputusan.
 
 ### Peninjau kamu
 
