@@ -169,6 +169,15 @@ test('T1/T4/T7/T8: auth, gerbang tiga DM, hasil bersama, dan penilaian terkunci'
 
     const notSesepuh = await post('start', 'uid-wo');
     assert.equal(notSesepuh.status, 403, 'peran selain Sesepuh tidak dapat memulai');
+
+    // C2 belum lengkap: WO belum mengisi biaya kandidat A.
+    const kandidatA = documents.get(resource(`acara/${acaraId}/kandidat/A`));
+    kandidatA.biaya = 0;
+    const startTanpaBiaya = await post('start', 'uid-sesepuh');
+    assert.equal(startTanpaBiaya.status, 409, 'C2 kosong harus menolak mulai penilaian');
+    assert.match(await startTanpaBiaya.text(), /biaya C2/i);
+    kandidatA.biaya = KANDIDAT_TABEL_71.find((k) => k.kode === 'A').biaya;
+
     const start = await post('start', 'uid-sesepuh');
     assert.equal(start.status, 200, await start.text());
     assert.equal(documents.get(resource(`acara/${acaraId}`)).status, 'Penilaian');
