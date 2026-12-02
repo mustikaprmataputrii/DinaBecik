@@ -34,6 +34,7 @@ export const simpanAcara = adapter.simpanAcara;
 export const getKandidat = adapter.getKandidat;
 export const tambahKandidat = adapter.tambahKandidat;
 export const ubahKandidat = adapter.ubahKandidat;
+export const simpanBiayaKandidat = adapter.simpanBiayaKandidat;
 export const hapusKandidat = adapter.hapusKandidat;
 export const getKriteria = adapter.getKriteria;
 export const getBobotDm = adapter.getBobotDm;

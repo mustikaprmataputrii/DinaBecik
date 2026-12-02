@@ -9,6 +9,9 @@ service cloud.firestore {
       return signedIn() && profile().peran in ['sesepuh', 'orangtua', 'wo'];
     }
     function isSelf(uid) { return isDm() && request.auth.uid == uid; }
+    function acaraDraft(acaraId) {
+      return get(/databases/$(database)/documents/acara/$(acaraId)).data.status == 'Draft';
+    }
     function validBobot(bobot) {
       return bobot.keys().hasOnly(['weton', 'biaya', 'gedung', 'cuaca', 'tamu'])
         && bobot.keys().hasAll(['weton', 'biaya', 'gedung', 'cuaca', 'tamu'])
@@ -37,8 +40,24 @@ service cloud.firestore {
 
       match /kandidat/{kandidatId} {
         allow read: if isDm();
-        allow write: if isDm() && profile().peran == 'sesepuh'
-          && get(/databases/$(database)/documents/acara/$(acaraId)).data.status == 'Draft';
+        // Daftar kandidat dikelola Sesepuh. Biaya C2 dibuat 0 dan hanya boleh
+        // diisi Wedding Organizer lewat update yang khusus field biaya.
+        allow create: if isDm() && profile().peran == 'sesepuh'
+          && acaraDraft(acaraId)
+          && request.resource.data.biaya == 0;
+        allow update: if isDm() && acaraDraft(acaraId) && (
+          (profile().peran == 'sesepuh'
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['biaya'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'kode', 'tanggal', 'hari', 'pasaran', 'neptu_weton_h', 'skor_weton',
+              'skor_gedung', 'skor_cuaca', 'skor_tamu', 'diperbarui_pada'
+            ]))
+          || (profile().peran == 'wo'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['biaya', 'diperbarui_pada'])
+            && request.resource.data.biaya is number
+            && request.resource.data.biaya > 0)
+        );
+        allow delete: if isDm() && profile().peran == 'sesepuh' && acaraDraft(acaraId);
       }
       match /bobot/{uid} {
         allow read: if isDm();

@@ -263,7 +263,7 @@ Validasi memakai dua pembanding independen:
 |---|---|---|
 | `acuan.test.js` | 51 | weton, WP (Tabel 7.2), Borda (Tabel 7.3), bobot final A3, T6 versi Excel |
 | `seri.test.js` | 13 | skenario seri, termasuk T6 |
-| `kontrak.test.js` | 3 | kelengkapan 19 fungsi adapter |
+| `kontrak.test.js` | 3 | kelengkapan 20 fungsi adapter |
 
 Pemetaan ke skenario uji Panduan Proyek:
 
