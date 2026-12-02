@@ -20,6 +20,7 @@
  *   getKandidat(acaraId)                 -> Kandidat[]
  *   tambahKandidat(acaraId, data)         -> Kandidat
  *   ubahKandidat(acaraId, kode, patch)    -> Kandidat
+ *   simpanBiayaKandidat(acaraId, kode, biaya) -> Kandidat (khusus WO)
  *   hapusKandidat(acaraId, kode)          -> void
  *   getKriteria()                        -> Kriteria[]
  *   getBobotDm(acaraId, userId)          -> { [keyKriteria]: persen }
@@ -46,6 +47,7 @@ export const KONTRAK_ADAPTER = Object.freeze([
   'getKandidat',
   'tambahKandidat',
   'ubahKandidat',
+  'simpanBiayaKandidat',
   'hapusKandidat',
   'getKriteria',
   'getBobotDm',

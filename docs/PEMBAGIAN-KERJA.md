@@ -63,7 +63,7 @@ docs/EXCEL-ACUAN.md          ← dokumentasi hitungan Excel
 src/data/kontrak.js          ← daftar fungsi wajib
 src/data/index.js            ← titik ganti adapter
 src/data/mockAdapter.js      ← adapter demo saat Firebase belum dikonfigurasi
-src/data/firebaseAdapter.js  ← implementasi Firestore (19 fungsi kontrak)
+src/data/firebaseAdapter.js  ← implementasi Firestore (20 fungsi kontrak)
 src/auth/                    ← login & hak akses
 worker/src/index.js          ← backend tepercaya (Cloudflare Worker)
 firestore.rules              ← aturan keamanan Firestore
@@ -75,7 +75,7 @@ firestore.rules              ← aturan keamanan Firestore
 | # | Tugas | Target | Status |
 |---|---|---|---|
 | B1 | Buat Firebase project + 3 akun Auth | Minggu 2 | ✅ (dikonfirmasi Alia) |
-| B2 | Implementasi `firebaseAdapter.js` (19 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
+| B2 | Implementasi `firebaseAdapter.js` (20 fungsi) | Minggu 2 | ✅ (`src/tests/kontrak.test.js`) |
 | B3 | Tulis Firestore rules (DM tidak bisa nilai atas nama lain) | Minggu 2 | ✅ (`firestore.rules`, default deny) |
 | B4 | Halaman login + hak akses per peran | Minggu 2 | ✅ (`firebaseAuth.js`, pembatasan peran) |
 | B5 | Status acara (Draft→Penilaian→Voting→Selesai) | Minggu 2–3 | ✅ (Worker + Dashboard) |
@@ -86,7 +86,7 @@ firestore.rules              ← aturan keamanan Firestore
 
 ### Kontrak yang WAJIB kamu patuhi
 
-Signature 19 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
+Signature 20 fungsi di `src/data/kontrak.js` **tidak boleh berubah**. Sri sudah
 membangun halaman di atas signature itu. Kalau kamu mengubahnya, frontend rusak.
 
 Semua fungsi **harus async**, meskipun datanya instan.
