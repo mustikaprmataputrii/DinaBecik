@@ -70,7 +70,9 @@ identik dan dapat diaudit.
 3. Bagaimana menerapkan Weighted Borda untuk menyatukan peringkat ketiga
    pengambil keputusan, termasuk penyelesaian kasus seri?
 4. Bagaimana merancang sistem berbasis web yang menjaga konsistensi hasil
-   melalui perhitungan di server dan hak akses per peran?
+   melalui perhitungan di server dan hak akses per peran, termasuk pembagian
+   hak kelola data, pembatasan Konsensus pada akun Sesepuh, dan diskusi
+   keputusan di halaman Riwayat?
 
 ## 1.3 Tujuan
 
@@ -139,6 +141,15 @@ Dina Becik, GDSS diwujudkan melalui tiga akun dengan hak akses berbeda,
 penilaian yang terpisah dan terkunci setelah dikirim, gerbang voting yang baru
 terbuka setelah ketiga DM mengirim penilaian, serta hasil akhir yang dihitung
 sekali dan dibaca bersama.
+
+Pasca revisi dosen, hak kelola data dibagi per peran: Sesepuh mengelola
+identitas hajatan dan kandidat tanggal; Wedding Organizer mengisi C2 biaya
+gedung+katering (juta rupiah) yang tersinkron ke semua akun; setiap DM mengisi
+nilai C1, C3, C4, C5 versi masing-masing (C1 diawali acuan weton otomatis dan
+dapat disesuaikan) serta bobot C1?C5 dengan total 100%. Menu Konsensus dan
+perhitungan Weighted Borda hanya tampil pada akun Sesepuh, sedangkan Orang Tua
+dan WO melihat ringkasan tanggal terpilih. Komentar keputusan dipindahkan ke
+halaman Riwayat per keputusan agar semua DM dapat membaca dan menulis.
 
 ## 2.3 Weton, Neptu, dan Aturan Skor C1
 

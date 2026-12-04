@@ -20,9 +20,9 @@ menjadi pemenang dengan 35 poin.
 
 ## 5.3 Rekomendasi presentasi
 
-1. Gunakan data dari `main` (`f0cf0db`) yang sudah lulus CI.
-2. Tunjukkan alur: Dashboard -> Bobot/Penilaian -> Kirim 3 DM -> Hasil.
-3. Sorot kartu pemenang E = 35 poin dan tabel Borda.
+1. Gunakan data dari `main` yang sudah lulus CI.
+2. Tunjukkan alur revisi dosen: Sesepuh kelola identitas/kandidat, WO isi C2, tiap DM isi C1/C3/C4/C5 + bobot -> kirim 3 DM -> Sesepuh buka Konsensus -> semua DM cek Riwayat/komentar.
+3. Sorot kartu pemenang baseline E = 35 poin dan tabel Borda (beri catatan jika angka final masih menunggu Excel revisi #40).
 4. Jika mode Firebase dipakai, pastikan `.env.local`, Worker `/health`, dan
    akun demo aktif sebelum demo; jangan tampilkan secret.
 
