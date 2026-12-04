@@ -61,3 +61,4 @@ Nilai S (Weighted Product) diambil dari data acuan Tabel 7.2 / `src/fixtures/dat
 - Hasil Borda sesuai dengan data acuan proyek (E=35, F=29, A=26, B=17, C=13, D=6) dan terkunci oleh test otomatis.
 - Bukti perhitungan manual tersedia di `docs/excel-acuan/Dina_Becik_Excel_Acuan.xlsx` (28 PASS); implementasi aplikasi harus tetap selaras dengan acuan tersebut.
 - T7 (hasil identik di tiga browser) **belum diuji** karena menunggu `.env.local` + Worker aktif.
+- Revisi dosen sudah tercermin pada implementasi/main: Kelola Data per peran, C1/C3/C4/C5 per DM, Konsensus khusus Sesepuh, dan komentar di Riwayat; sinkron angka acuan final tetap menunggu Excel revisi Agni (#40).
