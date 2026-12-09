@@ -94,10 +94,11 @@ Jalankan:
 npm test
 ```
 
-Status terkini di `main` (per 16 November 2026):
+Status terkini di `main` (per 3 Desember 2026):
 
-- **67 test lulus** — 51 test di `acuan.test.js`, 13 test skenario seri
-  di `seri.test.js`, dan 3 test kelengkapan adapter di `kontrak.test.js`.
+- **79 test lulus** — 51 test di `acuan.test.js`, 13 test skenario seri
+  di `seri.test.js`, 3 test kelengkapan adapter di `kontrak.test.js`, dan
+  12 test wewenang per peran di `guardPeran.test.js`.
 - Kasus **T6 versi Excel** (n = 6, A dan B seri 32 poin) ada di
   `acuan.test.js` dan memakai angka yang sama dengan sheet `Uji_Seri`.
 - Bobot final (A3) ikut dikunci di test: mengubah angka bobot membuat test
