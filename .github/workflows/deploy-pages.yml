@@ -1,0 +1,70 @@
+# ============================================================================
+#  Deploy demo publik ke GitHub Pages
+# ============================================================================
+#  Situs: https://mustikaprmataputrii.github.io/DinaBecik/
+#
+#  Catatan penting:
+#    - Tanpa VITE_FIREBASE_*, build memakai mode demo (localStorage).
+#      Jadi tidak butuh secret apa pun dan aman dipublikasikan.
+#    - Data demo tersimpan di peramban masing-masing pengunjung.
+#    - `dist/index.html` disalin ke `dist/404.html` supaya rute SPA
+#      (mis. /DinaBecik/login) tetap terbuka saat di-refresh.
+# ============================================================================
+name: Deploy Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependensi
+        run: npm ci
+
+      - name: Build untuk sub-path GitHub Pages
+        run: npm run build
+        env:
+          VITE_BASE: /DinaBecik/
+
+      - name: Fallback rute SPA
+        run: cp dist/index.html dist/404.html
+
+      - name: Siapkan Pages
+        uses: actions/configure-pages@v5
+
+      - name: Unggah artefak
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
