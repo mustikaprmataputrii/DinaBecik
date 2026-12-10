@@ -476,7 +476,21 @@ export async function kirimPenilaian(_acaraId, userId) {
       orangtua: Object.fromEntries(state.penilaian.orangtua.hasil.map((h) => [h.kode, h.ranking])),
       wo: Object.fromEntries(state.penilaian.wo.hasil.map((h) => [h.kode, h.ranking])),
     };
+    // V = S / ΣS tiap DM, dipakai tabel Borda gaya modul.
+    const vPerDm = {
+      sesepuh: Object.fromEntries(state.penilaian.sesepuh.hasil.map((h) => [h.kode, h.v])),
+      orangtua: Object.fromEntries(state.penilaian.orangtua.hasil.map((h) => [h.kode, h.v])),
+      wo: Object.fromEntries(state.penilaian.wo.hasil.map((h) => [h.kode, h.v])),
+    };
     state.hasilVoting = hitungBorda(ranking);
+    state.hasilVoting.rincian = state.hasilVoting.rincian.map((baris) => ({
+      ...baris,
+      vPerDm: {
+        sesepuh: vPerDm.sesepuh[baris.kode],
+        orangtua: vPerDm.orangtua[baris.kode],
+        wo: vPerDm.wo[baris.kode],
+      },
+    }));
     // Ringkasan pemenang untuk halaman Riwayat semua DM (tanpa membuka Borda).
     state.acara.pemenang_kode =
       state.hasilVoting?.rincian?.find((r) => r.rankingFinal === 1)?.kode ?? null;

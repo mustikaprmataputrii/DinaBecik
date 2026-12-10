@@ -319,6 +319,8 @@ async function finalisasiVoting(env, acaraId) {
     }
     if (!URUTAN_DM.every((role) => byRole.has(role))) return { status: event.data.status };
     const rankings = Object.fromEntries(URUTAN_DM.map((role) => [role, Object.fromEntries(byRole.get(role).map((row) => [row.kode, row.ranking]))]));
+    // V = S / ΣS tiap DM, dipakai tabel Borda gaya modul.
+    const vByRole = Object.fromEntries(URUTAN_DM.map((role) => [role, Object.fromEntries(byRole.get(role).map((row) => [row.kode, row.v]))]));
     const result = hitungBorda(rankings);
     const detail = new Map(result.rincian.map((item) => [item.kode, item]));
     const timestamp = new Date().toISOString();
@@ -330,6 +332,9 @@ async function finalisasiVoting(env, acaraId) {
         ranking_orangtua: info.rankingPerDm.orangtua,
         ranking_wo: info.rankingPerDm.wo,
         seri: info.seri,
+        v_sesepuh: vByRole.sesepuh[row.kandidat_kode] ?? null,
+        v_ortu: vByRole.orangtua[row.kandidat_kode] ?? null,
+        v_wo: vByRole.wo[row.kandidat_kode] ?? null,
         dihitung_pada: timestamp,
       }, true);
     });

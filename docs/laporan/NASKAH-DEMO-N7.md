@@ -83,7 +83,7 @@ Contoh baseline: E mendapat 35 poin.”
 bobot tidak valid. Ini juga diuji otomatis (uji T3).”
 
 ### 5. Apa bukti hasilnya benar?
-“Kami punya 79 unit test aplikasi + 5 test Worker yang lulus, termasuk 51 test acuan, 13 skenario seri, 3 kontrak, dan 12 guard peran yang
+“Kami punya 79 unit test aplikasi + 5 test Worker yang lulus, termasuk 51 test acuan, 13 skenario seri, 3 kontrak, 12 guard peran, dan 23 Borda modul yang
 mengunci angka Tabel 7.2/7.3 baseline. Ada juga Excel acuan 28 PASS sebagai
 pembanding manual. Setelah revisi dosen, angka final akan disinkronkan dengan Excel Acuan
 revisi Agni (#40) dan test/dokumen diperbarui bersama.”

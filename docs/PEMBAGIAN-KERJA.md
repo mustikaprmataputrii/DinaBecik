@@ -33,7 +33,7 @@ docs/EXCEL-ACUAN.md          ← dokumentasi hitungan Excel
 
 | # | Tugas | Target | Status |
 |---|---|---|---|
-| A1 | Verifikasi fungsi WP/Borda terhadap Tabel 7.2 & 7.3 | Minggu 1 | ✅ Selesai (51 test acuan; 79 test root) |
+| A1 | Verifikasi fungsi WP/Borda terhadap Tabel 7.2 & 7.3 | Minggu 1 | ✅ Selesai (51 test acuan; 102 test root) |
 | A2 | Buat Excel acuan terpisah (bukti hitung manual) | Minggu 1 | ✅ (`docs/excel-acuan/Dina_Becik_Excel_Acuan.xlsx`, 28 PASS) |
 | A3 | Kunci kriteria & bobot final setelah konfirmasi dosen | Minggu 1 | ✅ Dikonfirmasi 16 Nov 2026; masuk lewat PR #15 (lihat `docs/EXCEL-ACUAN.md`) |
 | A4 | Tinjau hasil hitung di database (peninjau silang untuk Alia) | Minggu 2–4 | ✅ Dikonfirmasi Agni 19 Nov 2026; uji T7 + bukti Firebase nyata (`voting_hasil` E=35, kirim ulang 409) |
@@ -265,7 +265,7 @@ Dan kelompok harus lulus:
 - [x] T10 Ekspor PDF = isi layar - `Page.printToPDF` 2 halaman, memuat Kandidat E dan 35 poin; `.tanpa-cetak` (komentar/form) tidak ikut tercetak
 
 Catatan: T2–T6, T8, T9 dicentang karena ada test otomatis yang menguncinya di `main`
-(79 test root + 5 test Worker). T10 sudah dicentang lewat uji PDF. T1 dan T7 belum dicentang karena butuh uji
+(102 test root + 5 test Worker). T10 sudah dicentang lewat uji PDF. T1 dan T7 belum dicentang karena butuh uji
 langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26)
 dan tiga browser berbeda. T10 sudah diverifikasi di mode demo lewat PDF (2 halaman,
 E = 35 poin, komentar tidak tercetak); fitur S10 ada di PR #32.

@@ -286,7 +286,7 @@ Validasi memakai dua pembanding independen:
 1. **Excel acuan** yang menghitung skenario yang sama dengan rumus Excel
    murni. Berkas ini punya sheet pemeriksaan otomatis dan harus berbunyi
    `SEMUA CEK LOLOS (28 PASS)` sebelum dipakai sebagai pembanding.
-2. **Unit test otomatis** yang mengunci angka acuan. Total **79 test**:
+2. **Unit test otomatis** yang mengunci angka acuan. Total **102 test**:
 
 | Berkas | Jumlah | Yang dikunci |
 |---|---|---|
@@ -294,6 +294,7 @@ Validasi memakai dua pembanding independen:
 | `seri.test.js` | 13 | skenario seri, termasuk T6 |
 | `kontrak.test.js` | 3 | kelengkapan 22 fungsi adapter |
 | `guardPeran.test.js` | 12 | wewenang C2 (hanya WO), kandidat, nilai per DM, dan akses konsensus |
+| `bordaModul.test.js` | 23 | Borda gaya modul (bobot rank × V) terhadap sheet `Borda_Modul` |
 
 Pemetaan ke skenario uji Panduan Proyek:
 

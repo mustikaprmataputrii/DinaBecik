@@ -9,7 +9,7 @@ menjadi pemenang dengan 35 poin.
 
 ## 5.2 Kesimpulan pengujian
 
-- 79/79 test aplikasi lulus (`src/tests`).
+- 79/102 test aplikasi lulus (`src/tests`).
 - 5/5 test Worker lulus (`worker/test/worker.test.js`) dengan Firestore tiruan
   (mock fetch), bukan koneksi Firestore nyata.
 - Uji logika Worker menunjukkan `voting_hasil` ditulis sekali setelah gerbang

@@ -35,7 +35,7 @@ Cara pakai Git: **[docs/ALUR-GIT.md](docs/ALUR-GIT.md)**
 
 ```bash
 npm install
-npm test          # 79 unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran)
+npm test          # 102 unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran + 23 Borda modul)
 npm run dev       # jalankan website
 npm run build     # build produksi ke dist/
 ```
@@ -198,7 +198,7 @@ Kalau ada yang merusak rumus, test langsung merah.
 | Modul Weighted Product | ✅ Selesai (teruji) |
 | Modul Weighted Borda | ✅ Selesai (teruji) |
 | Data acuan Tabel 7.1 | ✅ Selesai (terverifikasi) |
-| Unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran) | ✅ Lulus (79) |
+| Unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran) | ✅ Lulus (102) |
 | Design token | ✅ Selesai |
 | Lapisan data (mock + localStorage) | ✅ Selesai |
 | Scaffold React/Vite | ✅ Selesai |

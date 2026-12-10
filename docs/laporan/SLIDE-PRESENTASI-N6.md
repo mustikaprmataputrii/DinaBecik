@@ -128,7 +128,7 @@ Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
 **Catatan penyaji:** Angka contoh di slide 5–7 masih memakai **baseline Tabel 7.1–7.3** (nilai kriteria bersama per kandidat). Setelah Excel Acuan dihitung ulang untuk nilai per-DM (issue #40), angka final diselaraskan lewat issue #42.
 
 - Data acuan Excel: **28 PASS**.
-- Test aplikasi: **79 lulus** (51 acuan + 13 skenario seri + 3 kontrak + 12 guard peran).
+- Test aplikasi: **102 lulus** (51 acuan + 13 skenario seri + 3 kontrak + 12 guard peran).
 - Test backend Worker: **5 lulus**.
 
 **Catatan penyaji:** Tampilkan aplikasi hanya dengan kredensial demo yang diberikan tim; jangan menampilkan secret atau password pada slide.

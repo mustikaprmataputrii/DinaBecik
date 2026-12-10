@@ -26,6 +26,7 @@ import {
   getHasilVoting,
 } from '../data/index.js';
 import { cekGerbangVoting } from '../shared/borda.js';
+import { hitungBordaModul } from '../shared/bordaModul.js';
 import {
   BOBOT_JABATAN,
   DECISION_MAKERS,
@@ -37,11 +38,21 @@ import {
 /** Label pendek DM untuk header tabel. */
 const LABEL_DM = { sesepuh: 'Sesepuh', orangtua: 'Orang Tua', wo: 'WO' };
 
+/** Angka 6 desimal seperti tampilan Excel acuan. */
+const fmt6 = (n) => (Number.isFinite(Number(n)) ? Number(n).toFixed(6) : '—');
+
 /** Format tanggal Indonesia. */
 function tanggalPanjang(iso) {
   if (!iso) return '—';
   const d = new Date(`${iso}T00:00:00`);
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Format tanggal ringkas untuk tabel padat. */
+function tanggalSingkat(iso) {
+  if (!iso) return '—';
+  const d = new Date(`${iso}T00:00:00`);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 const ACARA_DEFAULT = 'acara-demo-2027';
@@ -86,6 +97,23 @@ export default function HalamanHasil({ sesi }) {
     () => Object.fromEntries(kandidat.map((k) => [k.kode, k])),
     [kandidat]
   );
+
+  // Tabel Borda gaya modul: bobot ranking x V (S/ΣS) tiap DM.
+  const [pakaiBobotModul, setPakaiBobotModul] = useState(false);
+  const modul = useMemo(() => {
+    const rincian = hasil?.rincian ?? [];
+    if (rincian.length === 0) return null;
+    if (rincian.some((r) => !r.vPerDm)) return null;
+    const vPerDm = { sesepuh: {}, orangtua: {}, wo: {} };
+    const rankingPerDm = { sesepuh: {}, orangtua: {}, wo: {} };
+    for (const baris of rincian) {
+      for (const dm of URUTAN_DM) {
+        vPerDm[dm][baris.kode] = baris.vPerDm[dm];
+        rankingPerDm[dm][baris.kode] = baris.rankingPerDm?.[dm];
+      }
+    }
+    return hitungBordaModul({ vPerDm, rankingPerDm, pakaiBobotJabatan: pakaiBobotModul });
+  }, [hasil, pakaiBobotModul]);
 
   // Halaman Konsensus & perhitungan Weighted Borda khusus akun Sesepuh.
   if (!adalahSesepuh) {
@@ -518,6 +546,217 @@ export default function HalamanHasil({ sesi }) {
             )}
           </p>
         </div>
+      </Kartu>
+
+      {/* ================= TABEL BORDA GAYA MODUL ================= */}
+      <Kartu varian="tebal" bingkai>
+        <JudulKartu
+          keterangan="Borda gaya modul: bobot ranking × V (S/ΣS), lalu dinormalisasi menjadi Nilai Borda"
+          aksi={<span className="chip-krem">Borda Modul</span>}
+        >
+          Perhitungan Borda Gaya Modul
+        </JudulKartu>
+
+        {!modul ? (
+          <div className="px-5 py-4">
+            <p className="text-sm leading-relaxed text-netral-600">
+              Nilai <span className="angka font-semibold">V = S / ΣS</span> per DM belum tersimpan
+              pada hasil ini, sehingga tabel Borda gaya modul belum dapat dihitung. Hasil ini dibuat
+              sebelum fitur ini ada — hitung ulang konsensus (kirim ulang penilaian ketiga DM) agar V
+              ikut tersimpan.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-3 border-b border-sogan-200 bg-sogan-50/60 px-5 py-3 sm:grid-cols-3">
+              <div>
+                <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">
+                  Jumlah kandidat
+                </p>
+                <p className="angka text-sm font-semibold text-sogan-800">n = {modul.jumlahKandidat}</p>
+              </div>
+              <div>
+                <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">
+                  Total poin Borda (Σ)
+                </p>
+                <p className="angka text-sm font-semibold text-sogan-800">
+                  {fmt6(modul.totalPoinBorda)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">
+                  Bobot jabatan
+                </p>
+                <p className="angka text-sm font-semibold text-sogan-800">
+                  {pakaiBobotModul ? `${BOBOT_JABATAN.sesepuh} : ${BOBOT_JABATAN.orangtua} : ${BOBOT_JABATAN.wo}` : 'tidak dipakai (0)'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sogan-200 px-5 py-2.5">
+              <p className="max-w-xl text-xs leading-relaxed text-netral-600">
+                Skor yang dikali bobot ranking adalah{' '}
+                <span className="angka">V = S / ΣS</span> milik DM tersebut, bukan S mentah, karena
+                bobot kriteria tiap DM berbeda sehingga S antar DM tidak sebanding.
+              </p>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sogan-700">
+                <input
+                  type="checkbox"
+                  checked={pakaiBobotModul}
+                  onChange={(e) => setPakaiBobotModul(e.target.checked)}
+                  className="h-4 w-4 accent-emas-600"
+                />
+                Pakai bobot jabatan 3 : 2 : 1
+              </label>
+            </div>
+
+            <p className="petunjuk-geser" aria-hidden="true">
+              <span>⇆</span> Geser tabel ke samping untuk melihat semua kolom
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[60rem] border-collapse text-xs">
+                <caption className="sr-only">
+                  Perhitungan Borda gaya modul: ranking, V tiap decision maker, bobot ranking,
+                  kontribusi tiap DM, total poin Borda, Nilai Borda, dan rank final
+                </caption>
+                <thead>
+                  <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
+                    <th scope="col" rowSpan={2} className="px-2 py-2 text-xs font-semibold text-sogan-700">
+                      Kode
+                    </th>
+                    <th scope="col" rowSpan={2} className="px-2 py-2 text-xs font-semibold text-sogan-700">
+                      Tanggal
+                    </th>
+                    <th scope="colgroup" colSpan={3} className="border-l border-sogan-200 px-2 py-2 text-center text-xs font-semibold text-sogan-700">
+                      Ranking per DM
+                    </th>
+                    <th scope="colgroup" colSpan={3} className="border-l border-sogan-200 px-2 py-2 text-center text-xs font-semibold text-sogan-700">
+                      V = S / ΣS
+                    </th>
+                    <th scope="colgroup" colSpan={3} className="border-l border-sogan-200 px-2 py-2 text-center text-xs font-semibold text-sogan-700">
+                      Bobot rank
+                    </th>
+                    <th scope="colgroup" colSpan={3} className="border-l border-sogan-200 px-2 py-2 text-center text-xs font-semibold text-sogan-700">
+                      Bobot rank × V
+                    </th>
+                    <th scope="col" rowSpan={2} className="border-l border-sogan-200 px-2 py-2 text-right text-xs font-semibold text-sogan-700">
+                      Total
+                    </th>
+                    <th scope="col" rowSpan={2} className="border-l border-sogan-200 px-2 py-2 text-right text-xs font-semibold text-sogan-700">
+                      Nilai Borda
+                    </th>
+                    <th scope="col" rowSpan={2} className="border-l border-sogan-200 px-2 py-2 text-center text-xs font-semibold text-sogan-700">
+                      Rank final
+                    </th>
+                  </tr>
+                  <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
+                    {[0, 1, 2, 3].map((grup) =>
+                      DECISION_MAKERS.map((d, i) => (
+                        <th
+                          key={`modul-${grup}-${d.key}`}
+                          scope="col"
+                          className={`whitespace-nowrap px-0.5 py-2 text-right text-[0.66rem] font-semibold text-sogan-700 ${
+                            i === 0 ? 'border-l border-sogan-200' : ''
+                          }`}
+                        >
+                          {LABEL_DM[d.key]}
+                        </th>
+                      ))
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {modul.rincian.map((r) => {
+                    const k = petaKandidat[r.kode];
+                    const juara = r.rankingFinal === 1;
+                    return (
+                      <tr
+                        key={`modul-${r.kode}`}
+                        className={`border-b border-sogan-200/60 ${
+                          juara ? 'bg-emas-500/12' : 'odd:bg-krem-50/50'
+                        }`}
+                      >
+                        <td className="px-2 py-2.5">
+                          <span className="font-semibold text-sogan-800">{r.kode}</span>
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-2.5 text-xs text-netral-600">
+                          {k ? tanggalSingkat(k.tanggal) : '—'}
+                        </td>
+
+                        {DECISION_MAKERS.map((d, i) => (
+                          <td key={`m-rank-${d.key}`} className={`angka px-1 py-2.5 text-right text-xs ${i === 0 ? 'border-l border-sogan-200' : ''}`}>
+                            r{r.rankingPerDm[d.key]}
+                          </td>
+                        ))}
+                        {DECISION_MAKERS.map((d, i) => (
+                          <td key={`m-v-${d.key}`} className={`angka px-1 py-2.5 text-right text-xs text-netral-600 ${i === 0 ? 'border-l border-sogan-200' : ''}`}>
+                            {fmt6(r.vPerDm[d.key])}
+                          </td>
+                        ))}
+                        {DECISION_MAKERS.map((d, i) => (
+                          <td key={`m-br-${d.key}`} className={`angka px-1 py-2.5 text-right text-xs ${i === 0 ? 'border-l border-sogan-200' : ''}`}>
+                            {r.bobotRank[d.key]}
+                          </td>
+                        ))}
+                        {DECISION_MAKERS.map((d, i) => (
+                          <td key={`m-k-${d.key}`} className={`angka px-1 py-2.5 text-right text-xs font-semibold text-sogan-800 ${i === 0 ? 'border-l border-sogan-200' : ''}`}>
+                            {fmt6(r.kontribusi[d.key])}
+                          </td>
+                        ))}
+
+                        <td className="angka border-l border-sogan-200 px-2 py-2.5 text-right font-semibold text-sogan-900">
+                          {fmt6(r.totalPoinBorda)}
+                        </td>
+                        <td className="angka border-l border-sogan-200 px-2 py-2.5 text-right font-semibold text-sogan-800">
+                          {fmt6(r.nilaiBorda)}
+                        </td>
+                        <td className="border-l border-sogan-200 px-2 py-2.5 text-center">
+                          <span
+                            className={`angka inline-flex h-6 w-6 items-center justify-center rounded-full text-[0.66rem] font-bold shadow-sm ring-1 ${
+                              juara
+                                ? 'bg-gradient-to-b from-emas-300 to-emas-500 text-sogan-900 ring-emas-600'
+                                : 'bg-netral-100 text-netral-600 ring-netral-300'
+                            }`}
+                          >
+                            {r.rankingFinal}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t-2 border-sogan-300 bg-sogan-50/80 font-semibold text-sogan-800">
+                    <td className="px-2 py-2.5 text-xs" colSpan={14}>
+                      Total
+                    </td>
+                    <td className="angka px-2 py-2.5 text-right text-xs">
+                      {fmt6(modul.totalPoinBorda)}
+                    </td>
+                    <td className="angka px-2 py-2.5 text-right text-xs">
+                      {fmt6(modul.rincian.reduce((j, r) => j + r.nilaiBorda, 0))}
+                    </td>
+                    <td className="px-2 py-2.5 text-center text-xs text-netral-400">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div className="border-t border-sogan-200 px-5 py-3">
+              <p className="text-xs leading-relaxed text-netral-500">
+                <span className="font-semibold text-sogan-700">Bobot rank</span> = n + 1 − ranking
+                (rank 1 mendapat bobot terbesar).{' '}
+                <span className="font-semibold text-sogan-700">V</span> = S dibagi total S milik DM
+                tersebut. Total poin Borda = jumlah (bobot rank × V × bobot jabatan bila aktif) dari
+                ketiga DM. <span className="font-semibold text-sogan-700">Nilai Borda</span> = total
+                poin Borda dibagi jumlah seluruh total, sehingga totalnya 1,000000. Pemenang adalah
+                Nilai Borda tertinggi; jika seri, ranking Sesepuh lebih tinggi menang (
+                {METODE.penentuSeri}). Pada Excel defaultnya tanpa bobot jabatan, sama seperti
+                tabel ini saat kotak centang tidak dicentang.
+              </p>
+            </div>
+          </>
+        )}
       </Kartu>
 
       {/* ================= PERBANDINGAN RANKING PER DM ================= */}

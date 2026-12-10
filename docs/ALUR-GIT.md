@@ -7,7 +7,7 @@
 ## 1. Peta Branch
 
 ```
-main                  ← integrasi; masuk hanya lewat Pull Request. CI: 79 test root + 5 test Worker.
+main                  ← integrasi; masuk hanya lewat Pull Request. CI: 102 test root + 5 test Worker.
 ├── feat/metode-agni    ← Agni   (logika metode)
 ├── feat/backend-alia   ← Alia   (backend & database)
 ├── feat/frontend-sri   ← Sri    (frontend & desain)
@@ -40,7 +40,7 @@ cd DinaBecik
 npm ci
 npm ci --prefix worker
 
-# 3. Pastikan semua test sehat: 79 test aplikasi + 5 test Worker
+# 3. Pastikan semua test sehat: 102 test aplikasi + 5 test Worker
 npm test
 npm test --prefix worker
 
@@ -182,7 +182,7 @@ git checkout -- namafile      # batalkan perubahan pada satu file
 git stash                     # simpan sementara perubahan
 git stash pop                 # ambil kembali
 git pull                      # ambil update
-npm test                      # 79 test aplikasi
+npm test                      # 102 test aplikasi
 npm test --prefix worker      # 5 test backend Worker
 npm run build                 # verifikasi build frontend
 ```

@@ -1,7 +1,7 @@
 # BAB 4 HASIL & PEMBAHASAN
 
 > Status: draf (N9, Minggu 4). Angka di bab ini diambil dari hasil uji di
-> `main`: 79 test aplikasi, 5 test Worker, dan uji logika Worker dengan Firestore tiruan pada alur penilaian-voting.
+> `main`: 102 test aplikasi, 5 test Worker, dan uji logika Worker dengan Firestore tiruan pada alur penilaian-voting.
 >
 > **Catatan revisi dosen:** tabel WP/Borda di bab ini masih memakai baseline
 > Tabel 7.1-7.3 (nilai C1/C3/C4/C5 bersama per kandidat). Setelah Excel Acuan
@@ -14,7 +14,7 @@
 |---|---|---|---|
 | 4.1.1 | Uji logika Worker dengan Firestore tiruan (mock fetch) | Lulus | 3 penilaian, gerbang 3 DM, `voting_hasil` ditulis sekali; bukan uji Firestore nyata |
 | 4.1.2 | Test Worker | 5/5 lulus | `worker/test/worker.test.js` (mock fetch, bukan koneksi Firestore nyata) |
-| 4.1.3 | Test aplikasi | 79/79 lulus | `src/tests/` |
+| 4.1.3 | Test aplikasi | 102/102 lulus | `src/tests/` |
 | 4.1.4 | Uji tampilan hasil statik | Lulus | `HalamanHasil.jsx` menampilkan pemenang dan tabel Borda tanpa error konsol |
 
 Hasil uji Worker dengan Firestore tiruan (acuan):

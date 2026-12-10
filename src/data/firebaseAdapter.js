@@ -410,6 +410,12 @@ export async function getHasilVoting(acaraId = ACARA_DEMO_ID) {
         orangtua: row.ranking_orangtua,
         wo: row.ranking_wo,
       },
+      // V = S / ΣS tiap DM untuk tabel Borda gaya modul. Data lama (sebelum
+      // fitur ini) tidak punya field ini, jadi ditandai null.
+      vPerDm:
+        row.v_sesepuh != null
+          ? { sesepuh: row.v_sesepuh, orangtua: row.v_ortu, wo: row.v_wo }
+          : null,
     };
   }).sort((a, b) => a.rankingFinal - b.rankingFinal);
   return {
