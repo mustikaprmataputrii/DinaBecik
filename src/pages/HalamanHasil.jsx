@@ -34,6 +34,9 @@ import {
   METODE,
 } from '../shared/constants.js';
 
+/** Label pendek DM untuk header tabel. */
+const LABEL_DM = { sesepuh: 'Sesepuh', orangtua: 'Orang Tua', wo: 'WO' };
+
 /** Format tanggal Indonesia. */
 function tanggalPanjang(iso) {
   if (!iso) return '—';
@@ -287,59 +290,131 @@ export default function HalamanHasil({ sesi }) {
         )}
       </Kartu>
 
-      {/* ================= TABEL BORDA ================= */}
+      {/* ================= TABEL BORDA (LENGKAP SEPERTI EXCEL) ================= */}
       <Kartu varian="tebal" bingkai>
         <JudulKartu
-          keterangan={`n = ${jumlahKandidat} · poin = (n − ranking + 1) × bobot jabatan`}
+          keterangan={`Perhitungan lengkap: n = ${jumlahKandidat} kandidat, poin = (n + 1 − ranking) × bobot jabatan`}
           aksi={<span className="chip-krem">{METODE.konsensus.split(' (')[0]}</span>}
         >
-          Rincian Weighted Borda
+          Perhitungan Weighted Borda
         </JudulKartu>
+
+        {/* Parameter perhitungan */}
+        <div className="grid gap-3 border-b border-sogan-200 bg-sogan-50/60 px-5 py-3 sm:grid-cols-3">
+          <div>
+            <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">Jumlah kandidat</p>
+            <p className="angka text-sm font-semibold text-sogan-800">n = {jumlahKandidat}</p>
+          </div>
+          <div>
+            <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">Bobot jabatan</p>
+            <p className="angka text-sm font-semibold text-sogan-800">
+              {DECISION_MAKERS.map((d) => `${LABEL_DM[d.key]} ${BOBOT_JABATAN[d.key]}`).join(' : ')}
+            </p>
+          </div>
+          <div>
+            <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">Total poin pemenang</p>
+            <p className="angka text-sm font-semibold text-sogan-800">
+              Kandidat {pemenang?.kode ?? '—'} = {pemenang?.totalPoin ?? 0} poin
+            </p>
+          </div>
+        </div>
 
         <p className="petunjuk-geser" aria-hidden="true">
           <span>⇆</span> Geser tabel ke samping untuk melihat semua kolom
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[50rem] border-collapse text-sm">
+          <table className="w-full min-w-[60rem] border-collapse text-sm">
             <caption className="sr-only">
-              Rincian poin Weighted Borda tiap kandidat dari tiga decision maker
+              Perhitungan lengkap Weighted Borda: ranking tiap decision maker, poin mentah,
+              poin setelah dikali bobot jabatan, total poin, dan rank final tiap kandidat
             </caption>
             <thead>
               <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
-                <th scope="col" className="px-3 py-2.5 text-xs font-semibold text-sogan-700">
-                  Rank
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 text-xs font-semibold text-sogan-700"
+                >
+                  Kode
                 </th>
-                <th scope="col" className="px-3 py-2.5 text-xs font-semibold text-sogan-700">
-                  Kandidat
-                </th>
-                <th scope="col" className="px-3 py-2.5 text-xs font-semibold text-sogan-700">
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 text-xs font-semibold text-sogan-700"
+                >
                   Tanggal
                 </th>
-                {DECISION_MAKERS.map((d) => (
-                  <th
-                    key={d.key}
-                    scope="col"
-                    className="px-2 py-2.5 text-right text-xs font-semibold text-sogan-700"
-                    title={`${d.nama} — bobot jabatan ${d.bobotSuara}`}
-                  >
-                    {d.nama.split(' ')[0]}
-                    <span className="ml-0.5 text-[0.6rem] font-normal text-netral-400">
-                      ×{d.bobotSuara}
-                    </span>
-                  </th>
-                ))}
-                <th scope="col" className="px-3 py-2.5 text-right text-xs font-semibold text-sogan-700">
+                <th
+                  scope="colgroup"
+                  colSpan={3}
+                  className="border-l border-sogan-200 px-3 py-2 text-center text-xs font-semibold text-sogan-700"
+                >
+                  Ranking per DM
+                </th>
+                <th
+                  scope="colgroup"
+                  colSpan={3}
+                  className="border-l border-sogan-200 px-3 py-2 text-center text-xs font-semibold text-sogan-700"
+                >
+                  Poin (n + 1 − r)
+                </th>
+                <th
+                  scope="colgroup"
+                  colSpan={3}
+                  className="border-l border-sogan-200 px-3 py-2 text-center text-xs font-semibold text-sogan-700"
+                >
+                  Poin × bobot jabatan
+                </th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="border-l border-sogan-200 px-3 py-2 text-right text-xs font-semibold text-sogan-700"
+                >
                   Total
                 </th>
-                <th scope="col" className="px-3 py-2.5 text-left text-xs font-semibold text-sogan-700">
-                  Porsi
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="border-l border-sogan-200 px-3 py-2 text-center text-xs font-semibold text-sogan-700"
+                >
+                  Rank final
                 </th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="border-l border-sogan-200 px-3 py-2 text-left text-xs font-semibold text-sogan-700"
+                >
+                  Catatan
+                </th>
+              </tr>
+              <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
+                {[0, 1, 2].map((grup) =>
+                  DECISION_MAKERS.map((d, i) => (
+                    <th
+                      key={`${grup}-${d.key}`}
+                      scope="col"
+                      className={`px-2 py-2 text-right text-[0.68rem] font-semibold text-sogan-700 ${
+                        i === 0 ? 'border-l border-sogan-200' : ''
+                      }`}
+                      title={`${d.nama} — bobot jabatan ${d.bobotSuara}`}
+                    >
+                      {LABEL_DM[d.key]}
+                      {grup === 0 ? (
+                        <span className="ml-0.5 text-[0.6rem] font-normal text-netral-400">
+                          ×{d.bobotSuara}
+                        </span>
+                      ) : null}
+                    </th>
+                  ))
+                )}
               </tr>
             </thead>
             <tbody>
               {hasil.rincian.map((r) => {
                 const k = petaKandidat[r.kode];
                 const juara = r.rankingFinal === 1;
+                const poinMentah = (key) => jumlahKandidat + 1 - (r.rankingPerDm?.[key] ?? 0);
+                const bobot = (key) => BOBOT_JABATAN[key];
                 return (
                   <tr
                     key={r.kode}
@@ -348,6 +423,58 @@ export default function HalamanHasil({ sesi }) {
                     }`}
                   >
                     <td className="px-3 py-2.5">
+                      <span className="font-semibold text-sogan-800">{r.kode}</span>
+                    </td>
+                    <td className="px-3 py-2.5 text-xs text-netral-600">
+                      {k ? tanggalPanjang(k.tanggal) : '—'}
+                    </td>
+
+                    {/* Ranking per DM */}
+                    {DECISION_MAKERS.map((d, i) => (
+                      <td
+                        key={`rank-${d.key}`}
+                        className={`angka px-2 py-2.5 text-right text-xs ${
+                          i === 0 ? 'border-l border-sogan-200' : ''
+                        }`}
+                      >
+                        r{r.rankingPerDm?.[d.key]}
+                      </td>
+                    ))}
+
+                    {/* Poin mentah = n + 1 - ranking */}
+                    {DECISION_MAKERS.map((d, i) => (
+                      <td
+                        key={`mentah-${d.key}`}
+                        className={`angka px-2 py-2.5 text-right text-xs text-netral-600 ${
+                          i === 0 ? 'border-l border-sogan-200' : ''
+                        }`}
+                      >
+                        {poinMentah(d.key)}
+                      </td>
+                    ))}
+
+                    {/* Poin setelah dikali bobot jabatan */}
+                    {DECISION_MAKERS.map((d, i) => {
+                      const nilai = r[d.key === 'sesepuh' ? 'poinSesepuh' : d.key === 'orangtua' ? 'poinOrtu' : 'poinWo'];
+                      return (
+                        <td
+                          key={`bobot-${d.key}`}
+                          className={`angka px-2 py-2.5 text-right text-xs font-semibold text-sogan-800 ${
+                            i === 0 ? 'border-l border-sogan-200' : ''
+                          }`}
+                        >
+                          {nilai}
+                          <span className="ml-1 text-[0.58rem] font-normal text-netral-400">
+                            ({poinMentah(d.key)}×{bobot(d.key)})
+                          </span>
+                        </td>
+                      );
+                    })}
+
+                    <td className="angka border-l border-sogan-200 px-3 py-2.5 text-right font-semibold text-sogan-900">
+                      {r.totalPoin}
+                    </td>
+                    <td className="border-l border-sogan-200 px-3 py-2.5 text-center">
                       <span
                         className={`angka inline-flex h-6 w-6 items-center justify-center rounded-full text-[0.66rem] font-bold shadow-sm ring-1 ${
                           juara
@@ -358,53 +485,14 @@ export default function HalamanHasil({ sesi }) {
                         {r.rankingFinal}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className="font-semibold text-sogan-800">Kandidat {r.kode}</span>
-                      {r.seri && (
-                        <span className="ml-1.5 rounded bg-emas-100 px-1.5 py-0.5 text-[0.6rem] font-bold uppercase text-emas-800 ring-1 ring-emas-300">
-                          seri
+                    <td className="border-l border-sogan-200 px-3 py-2.5 text-xs">
+                      {r.seri ? (
+                        <span className="rounded bg-emas-100 px-1.5 py-0.5 text-[0.6rem] font-bold uppercase text-emas-800 ring-1 ring-emas-300">
+                          Seri: ranking Sesepuh
                         </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {k ? (
-                        <BadgeWeton hari={k.hari} pasaran={k.pasaran} ukuran="sm" />
                       ) : (
                         <span className="text-netral-400">—</span>
                       )}
-                    </td>
-                    <td className="angka px-2 py-2.5 text-right text-xs">
-                      <span className="font-semibold text-sogan-800">{r.poinSesepuh}</span>
-                      <span className="ml-1 text-[0.62rem] text-netral-400">
-                        r{r.rankingPerDm?.sesepuh}
-                      </span>
-                    </td>
-                    <td className="angka px-2 py-2.5 text-right text-xs">
-                      <span className="font-semibold text-sogan-800">{r.poinOrtu}</span>
-                      <span className="ml-1 text-[0.62rem] text-netral-400">
-                        r{r.rankingPerDm?.orangtua}
-                      </span>
-                    </td>
-                    <td className="angka px-2 py-2.5 text-right text-xs">
-                      <span className="font-semibold text-sogan-800">{r.poinWo}</span>
-                      <span className="ml-1 text-[0.62rem] text-netral-400">
-                        r{r.rankingPerDm?.wo}
-                      </span>
-                    </td>
-                    <td className="angka px-3 py-2.5 text-right font-semibold text-sogan-800">
-                      {r.totalPoin}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="h-2 w-20 overflow-hidden rounded-full bg-sogan-200">
-                        <div
-                          className={`h-full rounded-full ${
-                            juara
-                              ? 'bg-gradient-to-r from-emas-500 to-emas-300'
-                              : 'bg-gradient-to-r from-sogan-500 to-sogan-400'
-                          }`}
-                          style={{ width: `${maksPoin ? (r.totalPoin / maksPoin) * 100 : 0}%` }}
-                        />
-                      </div>
                     </td>
                   </tr>
                 );
@@ -415,9 +503,14 @@ export default function HalamanHasil({ sesi }) {
 
         <div className="border-t border-sogan-200 px-5 py-3">
           <p className="text-xs leading-relaxed text-netral-500">
-            <span className="font-semibold text-sogan-700">r</span> = ranking dari DM tersebut.
-            Poin tiap DM = (n − r + 1) × bobot jabatan. Seri total poin dimenangkan kandidat dengan
-            ranking Sesepuh lebih tinggi ({METODE.penentuSeri}).
+            <span className="font-semibold text-sogan-700">r</span> = ranking kandidat pada DM
+            tersebut. Poin mentah ={' '}
+            <span className="angka">n + 1 − r</span> dengan{' '}
+            <span className="angka">n = {jumlahKandidat}</span>. Poin berbobot = poin mentah × bobot
+            jabatan (Sesepuh {BOBOT_JABATAN.sesepuh}, Orang Tua {BOBOT_JABATAN.orangtua}, WO{' '}
+            {BOBOT_JABATAN.wo}). Total = jumlah ketiga poin berbobot; nilai tertinggi menjadi rank 1.
+            Jika total seri, dimenangkan kandidat dengan ranking Sesepuh lebih tinggi (
+            {METODE.penentuSeri}).
             {hasil.seriTeratasi && (
               <span className="ml-1 font-medium text-emas-700">
                 Terdapat seri pada perhitungan ini dan telah diatasi sesuai aturan.
