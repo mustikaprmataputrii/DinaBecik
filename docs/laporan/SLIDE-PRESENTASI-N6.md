@@ -25,11 +25,11 @@
 
 Tujuan: memilih satu tanggal terbaik dari beberapa kandidat melalui penilaian multi-kriteria dan konsensus.
 
-| Pengambil keputusan | Fokus utama | Bobot suara Borda |
-|---|---|---:|
-| Sesepuh keluarga | Tradisi dan weton | 3 |
-| Orang tua/penyelenggara | Biaya dan kenyamanan keluarga | 2 |
-| Wedding organizer | Kelayakan teknis | 1 |
+| Pengambil keputusan | Fokus utama | Peran pada konsensus |
+|---|---|---|
+| Sesepuh keluarga | Tradisi dan weton | Setara; penentu jika seri |
+| Orang tua/penyelenggara | Biaya dan kenyamanan keluarga | Setara |
+| Wedding organizer | Kelayakan teknis | Setara |
 
 ## Slide 4 — Kriteria Penilaian
 
@@ -86,36 +86,40 @@ pⱼ = +wⱼ untuk benefit; pⱼ = −wⱼ untuk cost
 - Kandidat dengan nilai S terbesar memperoleh ranking 1.
 - Contoh Sesepuh: kandidat E memperoleh `S = 2,8466` dan ranking 1.
 
-## Slide 7 — Konsensus: Weighted Borda
+## Slide 7 — Konsensus Resmi: Borda Modul
 
 ```text
-Poin Borda = jumlah kandidat − ranking + 1
-Total = Σ (poin Borda × bobot suara jabatan)
+Bobot ranking = jumlah kandidat − ranking + 1
+Kontribusi    = bobot ranking × V          (V = S / ΣS)
+Total poin    = Σ kontribusi ketiga DM
+Nilai Borda   = total poin / Σ total poin
 ```
 
-Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
+Tanpa bobot jabatan 3:2:1; ketiga DM setara. Jika Nilai Borda sama, ranking Sesepuh menang.
 
-**Contoh kandidat E (n=6):** `6×3 + 6×2 + 5×1 = 35 poin`.
+**Contoh kandidat E (n=6):** `6×0,218033 + 6×0,190013 + 5×0,186742 = 3,381983`.
 
-| Kandidat | Total poin | Ranking final |
-|---|---:|---:|
-| E | 35 | 1 |
-| F | 29 | 2 |
-| A | 26 | 3 |
-| B | 17 | 4 |
-| C | 13 | 5 |
-| D | 6 | 6 |
+| Kandidat | Total poin | Nilai Borda | Ranking final |
+|---|---:|---:|---:|
+| E | 3,381983 | 0,298354 | 1 |
+| F | 2,795989 | 0,246659 | 2 |
+| A | 2,395965 | 0,211369 | 3 |
+| B | 1,362456 | 0,120194 | 4 |
+| C | 1,049839 | 0,092616 | 5 |
+| D | 0,349227 | 0,030808 | 6 |
 
 **Pemenang acuan:** E — Sabtu Legi, 7 Agustus 2027; estimasi biaya 40 juta rupiah.
 
+**Catatan pembanding:** Weighted Borda 3:2:1 menghasilkan E = 35 poin, tetapi hanya ditampilkan sebagai metode lama, bukan penentu pemenang.
+
 ## Slide 8 — Aturan Seri dan Keamanan Alur
 
-- Jika total poin Borda seri, pemenang adalah kandidat dengan ranking Sesepuh lebih tinggi.
+- Jika total poin/Nilai Borda seri, pemenang adalah kandidat dengan ranking Sesepuh lebih tinggi.
 - Voting baru terbuka setelah ketiga DM mengirim penilaian.
 - Penilaian yang sudah dikirim terkunci.
 - Backend menghitung dan menyimpan hasil final satu kali; ketiga akun membaca hasil yang sama.
 
-- Menu **Konsensus** dan perhitungan Weighted Borda hanya tampil di akun **Sesepuh**.
+- Menu **Konsensus** dan perhitungan Borda Modul hanya tampil di akun **Sesepuh**.
 - Orang Tua dan WO melihat ringkasan tanggal terpilih di Dashboard dan Riwayat, tanpa rincian poin Borda.
 - Komentar Decision Maker ada di halaman **Riwayat** per keputusan; ketiga DM boleh membaca dan menulis.
 
@@ -123,12 +127,12 @@ Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
 
 ## Slide 9 — Aplikasi dan Pengujian
 
-**Alur aplikasi:** Persiapan acara → login tiga peran → atur bobot → isi nilai C1/C3/C4/C5 masing-masing DM → hitung WP → kirim penilaian → gerbang voting → Weighted Borda → hasil bersama.
+**Alur aplikasi:** Persiapan acara → login tiga peran → atur bobot → isi nilai C1/C3/C4/C5 masing-masing DM → hitung WP → kirim penilaian → gerbang voting → Borda Modul → hasil bersama.
 
-**Catatan penyaji:** Angka contoh di slide 5–7 masih memakai **baseline Tabel 7.1–7.3** (nilai kriteria bersama per kandidat). Setelah Excel Acuan dihitung ulang untuk nilai per-DM (issue #40), angka final diselaraskan lewat issue #42.
+**Catatan penyaji:** Angka WP pada slide 5–6 memakai baseline Tabel 7.1–7.2. Angka konsensus pada slide 7 memakai `Dina_Becik_Excel_Acuan_BordaModul.xlsx`; tabel 3:2:1 hanya pembanding.
 
-- Data acuan Excel: **28 PASS**.
-- Test aplikasi: **102 lulus** (51 acuan + 13 skenario seri + 3 kontrak + 12 guard peran).
+- Data acuan Excel Borda Modul: **28 PASS**.
+- Test aplikasi: **105 lulus** (51 acuan + 13 skenario seri + 3 kontrak + 12 guard peran + 26 Borda Modul).
 - Test backend Worker: **5 lulus**.
 
 **Catatan penyaji:** Tampilkan aplikasi hanya dengan kredensial demo yang diberikan tim; jangan menampilkan secret atau password pada slide.
@@ -136,7 +140,7 @@ Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
 ## Slide 10 — Kesimpulan dan Referensi Pilihan
 
 - Dina Becik menggabungkan kriteria tradisi dan modern dalam penilaian individual WP.
-- Weighted Borda merangkum preferensi tiga DM; Sesepuh menjadi penentu jika terjadi seri.
+- Borda Modul merangkum preferensi tiga DM melalui bobot ranking × V; Sesepuh menjadi penentu jika terjadi seri.
 - Hasil dapat ditelusuri melalui angka acuan dan pengujian.
 
 **Referensi pilihan:** Hwang & Yoon (1981); DeSanctis & Gallupe (1987); Rothe (2019); Ratnasari (2023); Wahyudin et al. (2024); Panduan Proyek Dina Becik v1.0. DOI lengkap ada di bagian Daftar Pustaka laporan.
@@ -147,5 +151,5 @@ Bobot jabatan: Sesepuh 3, Orang Tua 2, WO 1.
 
 - Palet sogan/cokelat, emas, dan krem; gunakan motif batik sebagai hiasan ringan.
 - Jaga kontras dan keterbacaan angka; motif dekoratif beropacity maksimal 0,06.
-- Tampilkan tabel hasil Borda dalam satu slide dengan total poin rata kanan.
+- Tampilkan tabel hasil Borda Modul dalam satu slide dengan total poin dan Nilai Borda rata kanan.
 - Pakai maksimal 4–5 bullet per slide; detail rumus dan angka dapat dibantu catatan penyaji.

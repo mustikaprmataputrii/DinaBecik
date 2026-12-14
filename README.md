@@ -4,7 +4,8 @@
 
 Website Group Decision Support System untuk memilih satu tanggal terbaik pelaksanaan
 hajatan dari beberapa tanggal kandidat, dengan menggabungkan penilaian individual
-(**Weighted Product**) dan konsensus voting berbobot jabatan (**Weighted Borda**).
+(**Weighted Product**) dan konsensus **Borda Modul** (bobot ranking × V). Weighted
+Borda 3:2:1 tetap disimpan sebagai pembanding metode lama.
 
 > Praktikum Sistem Informasi · Kelompok 4 orang
 
@@ -35,7 +36,7 @@ Cara pakai Git: **[docs/ALUR-GIT.md](docs/ALUR-GIT.md)**
 
 ```bash
 npm install
-npm test          # 102 unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran + 23 Borda modul)
+npm test          # 105 unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran + 26 Borda modul)
 npm run dev       # jalankan website
 npm run build     # build produksi ke dist/
 ```
@@ -53,9 +54,9 @@ Untuk mode demo, cukup `npm run dev` lalu login dengan akun contoh:
 
 | Username | Password | Peran |
 |---|---|---|
-| `sesepuh` | `sesepuh123` | Sesepuh (bobot suara 3) |
-| `orangtua` | `orangtua123` | Orang Tua / Penyelenggara (2) |
-| `wo` | `wo123` | Wedding Organizer (1) |
+| `sesepuh` | `sesepuh123` | Sesepuh (penentu jika seri) |
+| `orangtua` | `orangtua123` | Orang Tua / Penyelenggara |
+| `wo` | `wo123` | Wedding Organizer |
 
 Kartu akun demo sengaja **tidak** ditampilkan lagi di halaman login agar tidak
 terbawa ke produksi. Untuk mode Firebase, salin `.env.example` menjadi
@@ -70,7 +71,9 @@ npm run worker:dev           # jalankan Worker lokal
 ```
 
 Worker menangani operasi yang tidak boleh dilakukan klien: memulai penilaian,
-mengirim penilaian, dan menghitung konsensus Weighted Borda sekali di server.
+mengirim penilaian, dan menghitung konsensus Borda Modul sekali di server.
+Hasil Weighted Borda 3:2:1 ikut disimpan sebagai pembanding, tetapi pemenang
+resmi ditentukan oleh Borda Modul.
 
 ---
 
@@ -99,7 +102,8 @@ DinaBecik/
     │   ├── constants.js          ← SINGLE SOURCE OF TRUTH
     │   ├── weton.js              ← hitungWeton, hitungSkorWeton
     │   ├── wp.js                 ← hitungWP
-    │   └── borda.js              ← hitungBorda, cekGerbangVoting
+    │   ├── borda.js              ← hitungBorda (pembanding 3:2:1)
+    │   └── bordaModul.js         ← hitungBordaModul (metode resmi)
     │
     ├── fixtures/                 ← [NADYA] data acuan
     │   └── dataAcuan.js          ← Tabel 7.1, 7.2, 7.3
@@ -107,7 +111,9 @@ DinaBecik/
     ├── tests/                    ← [AGNI] uji kebenaran
     │   ├── acuan.test.js         ← 51 test mengunci angka acuan
     │   ├── seri.test.js          ← 13 test skenario seri (T6)
-    │   └── kontrak.test.js       ← 3 test kelengkapan adapter
+    │   ├── kontrak.test.js       ← 3 test kelengkapan adapter
+    │   ├── guardPeran.test.js    ← 12 test wewenang per peran
+    │   └── bordaModul.test.js    ← 26 test Borda Modul resmi
     │
     ├── data/                     ← [ALIA] lapisan data
     │   ├── kontrak.js            ← daftar fungsi wajib
@@ -184,8 +190,9 @@ Awalan: `feat`, `fix`, `test`, `docs`, `data`, `refactor`, `chore`.
 
 **Jangan pernah merge ke `main` jika `npm test` gagal.**
 
-Test di `src/tests/acuan.test.js` mengunci angka Tabel 7.2 & 7.3.
-Kalau ada yang merusak rumus, test langsung merah.
+Test di `src/tests/acuan.test.js` mengunci angka Tabel 7.2 & 7.3 (pembanding
+lama), sedangkan `src/tests/bordaModul.test.js` mengunci metode resmi Borda
+Modul. Kalau ada yang merusak rumus, test langsung merah.
 
 ---
 
@@ -196,9 +203,10 @@ Kalau ada yang merusak rumus, test langsung merah.
 | Konstanta bersama | ✅ Selesai |
 | Modul weton & neptu | ✅ Selesai (teruji) |
 | Modul Weighted Product | ✅ Selesai (teruji) |
-| Modul Weighted Borda | ✅ Selesai (teruji) |
+| Modul Borda Modul (resmi) | ✅ Selesai (teruji) |
+| Modul Weighted Borda 3:2:1 (pembanding) | ✅ Selesai (teruji) |
 | Data acuan Tabel 7.1 | ✅ Selesai (terverifikasi) |
-| Unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran) | ✅ Lulus (102) |
+| Unit test (51 acuan + 13 seri + 3 kontrak + 12 guard peran + 26 Borda modul) | ✅ Lulus (105) |
 | Design token | ✅ Selesai |
 | Lapisan data (mock + localStorage) | ✅ Selesai |
 | Scaffold React/Vite | ✅ Selesai |

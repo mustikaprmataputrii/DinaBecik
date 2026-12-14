@@ -120,11 +120,13 @@ dibaca oleh ketiga akun. Jangan dihitung ulang terpisah di tiap browser."*
 Implementasi:
 
 1. Ketiga DM kirim penilaian → status `Penilaian` selesai
-2. Server (Cloud Function / transaction) memanggil `hitungBorda()`
-3. Hasil ditulis ke koleksi `voting_hasil` — **sekali saja**
+2. Server (Cloud Function / transaction) memanggil `hitungBordaModul()` untuk
+   pemenang resmi dan `hitungBorda()` untuk pembanding Weighted Borda lama
+3. Hasil ditulis ke koleksi `voting_hasil` — **sekali saja**; `pemenang_kode`
+   di dokumen acara berasal dari Borda Modul
 4. Halaman Hasil di ketiga akun **membaca** dokumen itu, tidak menghitung
 
-`hitungBorda()` dipakai di server, **bukan** di komponen.
+Kedua fungsi dipakai di server, **bukan** di komponen.
 
 ---
 
@@ -132,7 +134,7 @@ Implementasi:
 
 Seri dimenangkan kandidat yang **lebih tinggi di ranking Sesepuh**.
 
-Di `hitungBorda()`, pengurutan memakai:
+Di `hitungBordaModul()` dan `hitungBorda()`, pengurutan memakai:
 
 ```js
 b.totalPoin - a.totalPoin                    // poin menurun
@@ -178,8 +180,9 @@ Angkanya dikunci unit test, jadi tidak bisa bergeser diam-diam.
 | Hal | Keputusan | Rujukan |
 |---|---|---|
 | Bobot C1–C5 per DM | Diterima seperti pada Panduan bagian 5 | `BOBOT_AWAL` di `src/shared/constants.js` |
-| Bobot jabatan Weighted Borda | **3 : 2 : 1** (Sesepuh : Orang Tua : WO) | `BOBOT_JABATAN` di `src/shared/constants.js` |
-| Metode WP + Weighted Borda | Disetujui; SAW tidak dipakai | `docs/EXCEL-ACUAN.md` bagian keputusan bobot final |
+| Bobot jabatan Weighted Borda | **3 : 2 : 1** hanya untuk pembanding lama | `BOBOT_JABATAN` di `src/shared/constants.js` |
+| Metode konsensus resmi | **Borda Modul** (bobot ranking × V), tanpa bobot jabatan | `src/shared/bordaModul.js` |
+| Metode WP + konsensus | Disetujui; SAW tidak dipakai | `docs/EXCEL-ACUAN.md` bagian keputusan bobot final |
 
 Bila nanti ada keputusan baru dari dosen, prosedur perubahannya ada di
 `docs/EXCEL-ACUAN.md` bagian "Kalau nanti ada perubahan": Excel → hitung ulang →
@@ -242,7 +245,7 @@ Saat `firebaseAdapter` aktif, pindah penyimpanan cukup di `src/data/index.js`.
 ### Masalah
 
 Pengguna (dan dosen) perlu yakin bahwa aplikasi ini benar-benar menghitung,
-bukan menampilkan angka yang sudah dipatok. Menampilkan "E = 35 poin" saja
+bukan menampilkan angka yang sudah dipatok. Menampilkan "E = 3,381983" saja
 tidak membuktikan apa pun — angka itu bisa saja ditulis mati di JSX.
 
 ### Keputusan
@@ -251,9 +254,11 @@ tidak membuktikan apa pun — angka itu bisa saja ditulis mati di JSX.
 
 1. Ambil **data contoh** Tabel 7.1 dari fixture (selalu data contoh, tidak
    terpengaruh data yang diisi pengguna).
-2. Hitung **ulang** dengan `hitungWP()` dan `hitungBorda()` — fungsi yang sama
-   persis dengan halaman Penilaian & Konsensus.
-3. Bandingkan hasil hitung dengan angka Tabel 7.2/7.3.
+2. Hitung **ulang** dengan `hitungWP()`, `hitungBordaModul()`, dan
+   `hitungBorda()` — fungsi yang sama persis dengan halaman Penilaian &
+   Konsensus.
+3. Bandingkan hasil WP dengan Tabel 7.2 dan Weighted Borda lama dengan Tabel
+   7.3; pemenang yang ditonjolkan memakai Borda Modul resmi.
 4. Tampilkan berdampingan: angka hasil hitung (besar) + angka laporan (kecil)
    + tanda ✓/!.
 
@@ -369,9 +374,10 @@ firebase -> @firebase/firestore -> @grpc/grpc-js@1.9.16
 
 ## 15. Revisi dosen pasca-presentasi (Issue #40/#41/#42)
 
-**Status: keputusan revisi diterima; implementasi masih berjalan di PR/issue terpisah.**
-Angka acuan Tabel 7.1/7.2/7.3 lama tetap menjadi baseline sampai Excel Acuan
-revisi final dari Agni (#40) disepakati dan test diperbarui bersama.
+**Status: keputusan revisi diterima; Borda Modul sudah menjadi metode resmi.**
+Excel Borda Modul ada di `docs/excel-acuan/Dina_Becik_Excel_Acuan_BordaModul.xlsx`
+(`Cek` = 28 PASS). Angka Tabel 7.1/7.2 tetap dipakai untuk WP; angka Tabel 7.3
+tetap disimpan sebagai pembanding Weighted Borda 3:2:1.
 
 ### Keputusan
 
@@ -381,18 +387,19 @@ revisi final dari Agni (#40) disepakati dan test diperbarui bersama.
 | Kelola Data - WO | Mengisi **C2 biaya gedung + katering (juta rupiah)** untuk semua kandidat; sinkron ke semua akun. |
 | Kelola Data - semua DM | Masing-masing DM (Sesepuh, Orang Tua, WO) mengisi nilai **C1, C3, C4, C5** skala 1-5 **per DM** untuk perhitungan WP masing-masing. |
 | C1 Weton | Rumus weton otomatis tetap menjadi **acuan/nilai awal C1**, tetapi tiap DM boleh menyesuaikannya (1-5). |
-| Konsensus/Borda | Menu Konsensus dan perhitungan Weighted Borda **hanya tampil di akun Sesepuh**. Orang Tua/WO tidak melihat menu/perhitungan Borda; mereka melihat ringkasan tanggal terpilih. |
+| Konsensus/Borda | Menu Konsensus dan perhitungan Borda Modul **hanya tampil di akun Sesepuh**. Orang Tua/WO tidak melihat menu/perhitungan Borda; mereka melihat ringkasan tanggal terpilih. |
 | Komentar DM | Komentar Decision Maker dipindahkan dari halaman Konsensus ke **halaman Riwayat** per masing-masing keputusan; ketiga DM dapat membaca/menulis. |
 
 ### Dampak ke area kerja
 
-- **Agni (#40)**: Excel Acuan, `src/shared/*`, `src/tests/*`, BAB3 - penyesuaian model nilai per DM dan akses konsensus.
-- **Alia (#41)**: kontrak adapter, Firestore rules, Worker - dukung hak kelola per peran, nilai C1/C3/C4/C5 per DM, pembatasan Konsensus.
-- **Nadya (#42)**: sinkron fixture/data acuan setelah Excel final, perbarui docs/laporan/slide/naskah demo.
-- **Sri (PR #43)**: UI/halaman sesuai pembagian hak akses dan pemindahan komentar ke Riwayat.
+- **Agni**: `src/shared/bordaModul.js`, `src/tests/bordaModul.test.js`, BAB3, dan Excel Borda Modul.
+- **Alia**: `worker/src/index.js`, `src/data/mockAdapter.js`, dan `src/data/firebaseAdapter.js` untuk menyimpan hasil resmi.
+- **Nadya**: sinkronisasi docs/laporan/slide/naskah demo dan `docs/EXCEL-ACUAN.md`.
+- **Sri**: `HalamanHasil.jsx`, `GrafikBorda.jsx`, `PanelBuktiAkurasi.jsx`, dan teks UI terkait.
 
 ### Catatan sinkronisasi angka
 
-Jangan mengubah `src/fixtures/dataAcuan.js` atau angka Tabel 7.2/7.3 di
-dokumen/laporan sampai Excel Acuan revisi dari Agni final. Setelah final,
-perbarui fixture + test + dokumen dalam koordinasi PR agar CI tetap hijau.
+`src/fixtures/dataAcuan.js` tetap dipakai untuk WP dan pembanding Tabel 7.3.
+Borda Modul dihitung dari V hasil WP, bukan dari angka baru yang ditulis mati.
+Kalau bobot atau fixture berubah, perbarui Excel Borda Modul, test, dan dokumen
+dalam satu PR agar CI tetap hijau.

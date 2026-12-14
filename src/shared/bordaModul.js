@@ -2,7 +2,7 @@
  * ============================================================================
  *  Dina Becik — BORDA GAYA MODUL
  * ============================================================================
- *  Alternatif dari Weighted Borda biasa, mengikuti sheet `Borda_Modul` pada
+ *  Metode konsensus resmi Dina Becik, mengikuti sheet `Borda_Modul` pada
  *  `Dina_Becik_Excel_Acuan_BordaModul.xlsx`.
  *
  *  Prinsip (modul Praktikum 7):
@@ -135,4 +135,26 @@ export function hitungBordaModul({
     pemenang: rincian.length ? rincian[0].kode : null,
     seriTeratasi,
   };
+}
+
+/**
+ * Ubah hasil Borda gaya modul menjadi field dokumen `voting_hasil`.
+ * Field lama (poin_sesepuh, total_poin, ranking_final) tetap diisi oleh
+ * Weighted Borda 3:2:1 sebagai pembanding; field di bawah ini adalah hasil
+ * resmi yang dipakai untuk menentukan pemenang.
+ */
+export function keBarisBordaModul(hasil) {
+  return hasil.rincian.map((baris) => ({
+    kandidat_kode: baris.kode,
+    bobot_rank_sesepuh: baris.bobotRank.sesepuh,
+    bobot_rank_ortu: baris.bobotRank.orangtua,
+    bobot_rank_wo: baris.bobotRank.wo,
+    kontribusi_sesepuh: baris.kontribusi.sesepuh,
+    kontribusi_ortu: baris.kontribusi.orangtua,
+    kontribusi_wo: baris.kontribusi.wo,
+    total_poin_borda: baris.totalPoinBorda,
+    nilai_borda: baris.nilaiBorda,
+    ranking_borda: baris.rankingFinal,
+    seri_borda: baris.seri === true,
+  }));
 }

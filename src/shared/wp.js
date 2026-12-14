@@ -181,7 +181,7 @@ export function hitungWPSemuaDM(kandidat, bobotPerDm) {
 }
 
 /**
- * Ambil ranking per kandidat dari hasil WP, siap dipakai Weighted Borda.
+ * Ambil ranking per kandidat dari hasil WP, siap dipakai Borda Modul.
  * @param {Array<{kode: string, ranking: number}>} hasilWP
  * @returns {Object<string, number>} contoh: { A: 3, B: 4, ... }
  */

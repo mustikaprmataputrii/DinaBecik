@@ -70,7 +70,7 @@ export default function HalamanLogin({ onLogin }) {
           <h2 className="garis-emas text-lg font-semibold text-sogan-800">Masuk</h2>
           <p className="mt-2 text-xs leading-relaxed text-netral-600">
             Satu akun untuk satu decision maker. Penilaian digabung lewat Weighted Product →
-            Weighted Borda.
+            Borda Modul.
           </p>
 
           <form onSubmit={kirim} className="mt-5 space-y-3.5" noValidate>

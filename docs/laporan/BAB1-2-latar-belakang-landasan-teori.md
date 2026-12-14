@@ -43,18 +43,19 @@ dipertanggungjawabkan.
 
 Penelitian ini membangun **Dina Becik**, sebuah sistem berbasis web yang
 menggabungkan **Weighted Product (WP)** untuk penilaian individual dan
-**Weighted Borda** untuk konsensus kelompok. WP dipilih karena mampu
-menangani kriteria dengan satuan berbeda melalui perkalian berpangkat dan
-secara alami membedakan kriteria *benefit* dan *cost*—misalnya weton yang
-semakin tinggi semakin baik, sedangkan biaya yang semakin tinggi semakin
-merugikan. Borda dipilih karena bekerja pada **peringkat**, sehingga penilaian
-tiap pihak yang telah dinormalisasi oleh WP dapat digabungkan tanpa
-membandingkan angka mentah yang satuannya berbeda. Bobot suara jabatan
-(Sesepuh 3, Orang Tua 2, Wedding Organizer 1) dipakai agar pihak dengan
-tanggung jawab tradisional tertinggi tetap memiliki pengaruh terbesar tanpa
-menghilangkan suara pihak lain. Aturan **SAW (Simple Additive Weighting) tidak
-digunakan** karena penjumlahan terbobot tidak menangani perkalian antar
-kriteria sebagaimana dituntut rumusan WP pada panduan proyek.
+**Borda Modul** untuk konsensus kelompok. WP dipilih karena mampu menangani
+kriteria dengan satuan berbeda melalui perkalian berpangkat dan secara alami
+membedakan kriteria *benefit* dan *cost*—misalnya weton yang semakin tinggi
+semakin baik, sedangkan biaya yang semakin tinggi semakin merugikan. Borda
+Modul dipilih karena bekerja pada **peringkat** dan **nilai V** yang telah
+dinormalisasi oleh WP, sehingga penilaian tiap pihak dapat digabungkan tanpa
+membandingkan angka mentah yang satuannya berbeda. Metode resmi ini memberi
+bobot pada posisi ranking, bukan pada jabatan, sehingga ketiga DM setara pada
+tahap konsensus; ranking Sesepuh tetap menjadi penentu bila terjadi seri.
+Weighted Borda 3:2:1 dipertahankan sebagai pembanding metode lama. Aturan
+**SAW (Simple Additive Weighting) tidak digunakan** karena penjumlahan
+terbobot tidak menangani perkalian antar kriteria sebagaimana dituntut
+rumusan WP pada panduan proyek.
 
 Hasil akhir sistem adalah satu tanggal terbaik beserta rincian poin Borda tiap
 kandidat. Seluruh perhitungan dilakukan **sekali di sisi server** dan disimpan,
@@ -67,7 +68,7 @@ identik dan dapat diaudit.
    masalah keputusan multi-kriteria yang melibatkan tiga pengambil keputusan?
 2. Bagaimana menerapkan Weighted Product untuk menghitung nilai preferensi
    setiap kandidat tanggal pada masing-masing pengambil keputusan?
-3. Bagaimana menerapkan Weighted Borda untuk menyatukan peringkat ketiga
+3. Bagaimana menerapkan Borda Modul untuk menyatukan peringkat ketiga
    pengambil keputusan, termasuk penyelesaian kasus seri?
 4. Bagaimana merancang sistem berbasis web yang menjaga konsistensi hasil
    melalui perhitungan di server dan hak akses per peran, termasuk pembagian
@@ -78,14 +79,14 @@ identik dan dapat diaudit.
 
 1. Menghasilkan sistem pendukung keputusan kelompok untuk memilih satu tanggal
    hajatan terbaik dari beberapa kandidat.
-2. Menerapkan dan menguji metode Weighted Product serta Weighted Borda sesuai
-   aturan pada panduan proyek.
+2. Menerapkan dan menguji metode Weighted Product serta Borda Modul, dengan
+   Weighted Borda 3:2:1 sebagai pembanding metode lama.
 3. Menyediakan perhitungan yang transparan, dapat diuji ulang, dan konsisten
    di ketiga akun pengguna.
 
 ## 1.4 Manfaat
 
-**Teoretis.** Menjadi contoh penerapan gabungan WP dan Weighted Borda pada
+**Teoretis.** Menjadi contoh penerapan gabungan WP dan Borda Modul pada
 domain budaya lokal (weton) dan menunjukkan bagaimana aturan tradisional dapat
 diformalkan menjadi kriteria terukur tanpa menghilangkan peran pemegang
 tradisi.
@@ -147,7 +148,7 @@ identitas hajatan dan kandidat tanggal; Wedding Organizer mengisi C2 biaya
 gedung+katering (juta rupiah) yang tersinkron ke semua akun; setiap DM mengisi
 nilai C1, C3, C4, C5 versi masing-masing (C1 diawali acuan weton otomatis dan
 dapat disesuaikan) serta bobot C1?C5 dengan total 100%. Menu Konsensus dan
-perhitungan Weighted Borda hanya tampil pada akun Sesepuh, sedangkan Orang Tua
+perhitungan Borda Modul hanya tampil pada akun Sesepuh, sedangkan Orang Tua
 dan WO melihat ringkasan tanggal terpilih. Komentar keputusan dipindahkan ke
 halaman Riwayat per keputusan agar semua DM dapat membaca dan menulis.
 
@@ -236,7 +237,7 @@ negatif sangat sensitif terhadap skala, biaya wajib dinyatakan dalam **juta
 rupiah**; penggunaan rupiah penuh akan mengubah hasil secara drastis dan
 membuat hasil tidak sesuai angka acuan.
 
-## 2.5 Metode Borda dan Weighted Borda
+## 2.5 Metode Borda, Weighted Borda, dan Borda Modul
 
 Metode Borda, yang berasal dari karya Jean-Charles de Borda, menggabungkan
 preferensi beberapa pemilih dengan memberikan poin berdasarkan posisi
@@ -254,11 +255,23 @@ suara pemilih:
 totalPoin_i = Σ_dm ( poinBorda(ranking_i, n) × bobotSuara_dm )
 ```
 
-Dina Becik memakai bobot jabatan Sesepuh 3, Orang Tua 2, dan Wedding Organizer
-1, sesuai Panduan Proyek bagian 6.3. Kandidat dengan total poin tertinggi
-menjadi pemenang. Pendekatan ini
-menjaga agar pihak dengan tanggung jawab tradisional tertinggi memiliki
-pengaruh besar, sementara suara pihak lain tetap diperhitungkan.
+Varian **Borda Modul** memakai prinsip yang sama, tetapi yang dikalikan dengan
+bobot ranking adalah nilai V = S/ΣS milik tiap DM, bukan S mentah, karena
+skala S antar DM tidak sebanding. Total poin lalu dinormalisasi menjadi Nilai
+Borda:
+
+```
+kontribusi_i,dm = (n + 1 - ranking_i,dm) × V_i,dm
+totalPoin_i     = Σ_dm kontribusi_i,dm
+nilaiBorda_i    = totalPoin_i / Σ_i totalPoin_i
+```
+
+Dina Becik memakai **Borda Modul sebagai metode resmi**; defaultnya tanpa
+bobot jabatan 3:2:1 sehingga ketiga DM setara pada tahap konsensus. Weighted
+Borda dengan bobot jabatan Sesepuh 3, Orang Tua 2, dan Wedding Organizer 1
+tetap dihitung sebagai pembanding metode lama. Pada kedua metode, kandidat
+dengan nilai tertinggi menjadi pemenang dan ranking Sesepuh menentukan bila
+terjadi seri.
 
 ## 2.6 Aturan Penyelesaian Seri
 
@@ -266,7 +279,7 @@ Seri terjadi bila dua kandidat atau lebih memperoleh total poin Borda yang
 sama. Pada Dina Becik, seri dimenangkan oleh kandidat yang **lebih tinggi pada
 ranking Sesepuh**. Aturan ini konsisten dengan kedudukan Sesepuh sebagai
 pemegang tradisi dan penentu terakhir. Implementasi membandingkan total poin
-dengan toleransi `1e-9` untuk menghindari kesalahan pembulatan *floating
+dengan toleransi `1e-12` untuk menghindari kesalahan pembulatan *floating
 point*, kemudian membandingkan ranking Sesepuh. Skenario seri diuji dengan data
 khusus (`src/fixtures/dataUjiSeri.js`) dan test otomatis T6.
 
@@ -292,16 +305,17 @@ pemaknaan tradisi, sedangkan Wahyudin et al. (2024) mengkaji dinamika
 perhitungan weton dalam perencanaan pernikahan. Dina Becik mengambil konteks
 tersebut sebagai salah satu masukan keputusan, lalu menggabungkannya dengan
 kriteria teknis dan biaya menggunakan WP serta menyatukan penilaian tiga
-pengambil keputusan melalui Weighted Borda. Kontribusi sistem terletak pada
+pengambil keputusan melalui Borda Modul. Kontribusi sistem terletak pada
 alur keputusan kelompok yang eksplisit dan dapat diuji; sistem tidak
 menetapkan tafsir weton sebagai kebenaran universal.
 
 ## 2.9 Kerangka Pemikiran
 
 Data tanggal kandidat → perhitungan weton dan skor C1 → penilaian tiap DM
-dengan WP (bobot 100% per DM) → peringkat tiap DM → konsensus Weighted Borda
-(bobot jabatan 3:2:1) → aturan seri (ranking Sesepuh) → satu tanggal terbaik
-yang disimpan dan ditampilkan ke ketiga akun.
+dengan WP (bobot 100% per DM) → peringkat tiap DM → konsensus Borda Modul
+(bobot ranking × V) → aturan seri (ranking Sesepuh) → satu tanggal terbaik
+yang disimpan dan ditampilkan ke ketiga akun. Weighted Borda 3:2:1 tetap
+dihitung sebagai pembanding metode lama.
 
 ---
 

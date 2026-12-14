@@ -230,7 +230,7 @@ export default function HalamanBobot({ sesi }) {
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-krem-200/80">
               Bobot Anda hanya berlaku untuk penilaian Anda sendiri. Setiap DM punya bobot
-              berbeda; penggabungan dilakukan lewat Weighted Borda dengan bobot suara jabatan.
+              berbeda; penggabungan dilakukan lewat Borda Modul (bobot ranking × V).
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
@@ -239,7 +239,7 @@ export default function HalamanBobot({ sesi }) {
               {dm?.nama ?? userId}
             </span>
             <span className="chip-emas">
-              Bobot suara <span className="angka font-semibold">{dm?.bobotSuara ?? '-'}</span>
+              Konsensus <span className="font-semibold">Borda Modul</span>
             </span>
           </div>
         </div>

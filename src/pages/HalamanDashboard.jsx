@@ -5,7 +5,7 @@
  *  Menampilkan status acara dan status tiap DM (sudah/belum menilai).
  *  Revisi pasca-presentasi:
  *    - Semua DM memiliki pintasan Kelola Data (dengan hak kelola per peran).
- *    - Menu Konsensus & perhitungan Weighted Borda (termasuk Panel Bukti
+ *    - Menu Konsensus & perhitungan Borda Modul (termasuk Panel Bukti
  *      Akurasi Borda) hanya tampil pada akun Sesepuh.
  *    - Semua DM dapat membuka Riwayat untuk melihat tanggal terpilih dan
  *      komentar masing-masing keputusan.
@@ -37,7 +37,7 @@ function daftarPintasan(peran) {
   ];
 
   if (peran === 'sesepuh') {
-    dasar.push({ ke: '/hasil', judul: 'Konsensus', isi: 'Hasil Weighted Borda', ikon: '★' });
+    dasar.push({ ke: '/hasil', judul: 'Konsensus', isi: 'Hasil Borda Modul', ikon: '★' });
   }
 
   dasar.push({ ke: '/riwayat', judul: 'Riwayat', isi: 'Keputusan selesai & komentar', ikon: '◷' });
@@ -121,9 +121,9 @@ export default function HalamanDashboard({ sesi }) {
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-krem-200/80">
               Anda masuk sebagai{' '}
               <span className="font-semibold text-emas-200">{dmSaya?.jabatan}</span>. Penilaian Anda
-              akan diberi bobot suara{' '}
-              <span className="angka font-semibold text-emas-200">{dmSaya?.bobotSuara}</span> dalam
-              pengambilan keputusan kelompok.
+              digabung lewat{' '}
+              <span className="font-semibold text-emas-200">Borda Modul</span>; ketiga DM setara,
+              dan ranking Sesepuh menjadi penentu jika terjadi seri.
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
@@ -258,8 +258,7 @@ export default function HalamanDashboard({ sesi }) {
                             )}
                           </div>
                           <div className="text-xs text-netral-500">
-                            Bobot suara <span className="angka font-semibold">{dm.bobotSuara}</span>{' '}
-                            · {dm.kriteriaDitekankan}
+                            {dm.jabatan} · {dm.kriteriaDitekankan}
                           </div>
                         </div>
                       </div>
@@ -282,7 +281,7 @@ export default function HalamanDashboard({ sesi }) {
                 {jumlahSudah === URUTAN_DM.length ? (
                   <p className="rounded-md border border-selesai-300 bg-selesai-50 px-3 py-2 text-sm text-selesai">
                     {adalahSesepuh
-                      ? '✓ Ketiga DM sudah menilai. Konsensus Weighted Borda sudah tersedia di menu Konsensus.'
+                      ? '✓ Ketiga DM sudah menilai. Konsensus Borda Modul sudah tersedia di menu Konsensus.'
                       : '✓ Ketiga DM sudah menilai. Keputusan final dan ruang komentar tersedia di menu Riwayat.'}
                   </p>
                 ) : (

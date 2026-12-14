@@ -4,7 +4,8 @@
  * ============================================================================
  *  Panduan bagian 6.3 + 8 + 10:
  *    - Voting terkunci sampai KETIGA DM mengirim penilaian (cekGerbangVoting)
- *    - Poin Borda = (n - ranking + 1) x bobot jabatan
+ *    - Resmi: Borda Modul = (n - ranking + 1) x V, lalu Nilai Borda
+ *    - Weighted Borda 3:2:1 hanya ditampilkan sebagai pembanding
  *    - Tertinggi menang; SERI dimenangkan ranking Sesepuh
  *    - Hasil final dihitung sekali lalu dibaca ketiga akun
  *
@@ -39,7 +40,7 @@ import {
 const LABEL_DM = { sesepuh: 'Sesepuh', orangtua: 'Orang Tua', wo: 'WO' };
 
 /** Angka 6 desimal seperti tampilan Excel acuan. */
-const fmt6 = (n) => (Number.isFinite(Number(n)) ? Number(n).toFixed(6) : '—');
+const fmt6 = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toFixed(6));
 
 /** Format tanggal Indonesia. */
 function tanggalPanjang(iso) {
@@ -98,8 +99,8 @@ export default function HalamanHasil({ sesi }) {
     [kandidat]
   );
 
-  // Tabel Borda gaya modul: bobot ranking x V (S/ΣS) tiap DM.
-  const [pakaiBobotModul, setPakaiBobotModul] = useState(false);
+  // Metode resmi: Borda gaya modul (bobot ranking x V). Weighted Borda 3:2:1
+  // tetap dihitung sebagai pembanding angka lama.
   const modul = useMemo(() => {
     const rincian = hasil?.rincian ?? [];
     if (rincian.length === 0) return null;
@@ -112,15 +113,31 @@ export default function HalamanHasil({ sesi }) {
         rankingPerDm[dm][baris.kode] = baris.rankingPerDm?.[dm];
       }
     }
-    return hitungBordaModul({ vPerDm, rankingPerDm, pakaiBobotJabatan: pakaiBobotModul });
-  }, [hasil, pakaiBobotModul]);
+    return hitungBordaModul({ vPerDm, rankingPerDm });
+  }, [hasil]);
 
-  // Halaman Konsensus & perhitungan Weighted Borda khusus akun Sesepuh.
+  // Halaman Konsensus & perhitungan Borda khusus akun Sesepuh.
   if (!adalahSesepuh) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const pemenang = hasil?.rincian?.find((r) => r.rankingFinal === 1) ?? null;
+  const pemenangLama = hasil?.rincian?.find((r) => r.rankingFinal === 1) ?? null;
+  const pemenang =
+    modul?.rincian?.find((r) => r.rankingFinal === 1) ??
+    (pemenangLama
+      ? {
+          ...pemenangLama,
+          totalPoinBorda: pemenangLama.totalPoin,
+          nilaiBorda: null,
+          kontribusi: {
+            sesepuh: pemenangLama.poinSesepuh,
+            orangtua: pemenangLama.poinOrtu,
+            wo: pemenangLama.poinWo,
+          },
+          bobotRank: null,
+          vPerDm: pemenangLama.vPerDm ?? {},
+        }
+      : null);
   const jumlahKandidat = hasil?.jumlahKandidat ?? kandidat.length;
 
   if (memuat) {
@@ -141,7 +158,7 @@ export default function HalamanHasil({ sesi }) {
               Voting masih terkunci
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-krem-200/80">
-              Hasil Weighted Borda hanya dibuka setelah ketiga decision maker mengirim penilaian.
+              Hasil Borda Modul hanya dibuka setelah ketiga decision maker mengirim penilaian.
               Aturan ini mencegah hasil dihitung dari data yang belum lengkap.
             </p>
           </div>
@@ -181,9 +198,7 @@ export default function HalamanHasil({ sesi }) {
                       <span className="block truncate text-sm font-medium text-sogan-800">
                         {d.nama}
                       </span>
-                      <span className="block text-xs text-netral-500">
-                        Bobot suara <span className="angka font-semibold">{d.bobotSuara}</span>
-                      </span>
+                      <span className="block text-xs text-netral-500">{d.jabatan}</span>
                     </span>
                   </span>
                   <span
@@ -221,7 +236,27 @@ export default function HalamanHasil({ sesi }) {
 
   /* ---------------- voting terbuka ---------------- */
   const kandidatPemenang = pemenang ? petaKandidat[pemenang.kode] : null;
-  const maksPoin = Math.max(...hasil.rincian.map((r) => r.totalPoin));
+  // Grafik memakai Borda Modul. Untuk hasil lama yang belum punya V, tampilkan
+  // Weighted Borda 3:2:1 agar halaman tetap informatif, dengan tabel resmi
+  // menampilkan keterangan bahwa data lama perlu dihitung ulang.
+  const rincianGrafik = modul
+    ? modul.rincian.map((r) => ({
+        kode: r.kode,
+        poinSesepuh: r.kontribusi.sesepuh,
+        poinOrtu: r.kontribusi.orangtua,
+        poinWo: r.kontribusi.wo,
+        totalPoin: r.totalPoinBorda,
+        rankingFinal: r.rankingFinal,
+      }))
+    : (hasil?.rincian ?? []).map((r) => ({
+        kode: r.kode,
+        poinSesepuh: r.poinSesepuh,
+        poinOrtu: r.poinOrtu,
+        poinWo: r.poinWo,
+        totalPoin: r.totalPoin,
+        rankingFinal: r.rankingFinal,
+      }));
+  const maksPoin = Math.max(...rincianGrafik.map((r) => r.totalPoin), 1);
 
   // Hitung mundur ke tanggal terpilih (S12).
   const sisaHari = (() => {
@@ -262,7 +297,12 @@ export default function HalamanHasil({ sesi }) {
           <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
             <BadgeStatus status={STATUS_ACARA.SELESAI} gelap ukuran="sm" />
             <span className="chip-emas">
-              Total <span className="angka font-semibold">{pemenang?.totalPoin ?? 0}</span> poin
+              Poin Borda{' '}
+              <span className="angka font-semibold">{fmt6(pemenang?.totalPoinBorda ?? 0)}</span>
+            </span>
+            <span className="chip-emas">
+              Nilai Borda{' '}
+              <span className="angka font-semibold">{fmt6(pemenang?.nilaiBorda ?? 0)}</span>
             </span>
             {sisaHari !== null && (
               <span className="chip-emas" title={`Menuju ${tanggalPanjang(kandidatPemenang?.tanggal)}`}>
@@ -290,13 +330,10 @@ export default function HalamanHasil({ sesi }) {
           <div className="relative z-10 mt-4 grid gap-2 sm:grid-cols-3">
             {URUTAN_DM.map((key) => {
               const dm = DECISION_MAKERS.find((d) => d.key === key);
-              const poin =
-                key === 'sesepuh'
-                  ? pemenang.poinSesepuh
-                  : key === 'orangtua'
-                    ? pemenang.poinOrtu
-                    : pemenang.poinWo;
+              const poin = pemenang.kontribusi?.[key] ?? 0;
               const rank = pemenang.rankingPerDm?.[key];
+              const v = pemenang.vPerDm?.[key];
+              const bobotRank = pemenang.bobotRank?.[key];
               return (
                 <div
                   key={key}
@@ -306,10 +343,11 @@ export default function HalamanHasil({ sesi }) {
                     {dm?.nama}
                   </div>
                   <div className="angka mt-0.5 text-lg font-semibold text-emas-100">
-                    {poin} <span className="text-xs font-normal text-krem-200/60">poin</span>
+                    {fmt6(poin)}{' '}
+                    <span className="text-xs font-normal text-krem-200/60">poin</span>
                   </div>
                   <div className="text-[0.66rem] text-krem-200/60">
-                    ranking {rank} × bobot {BOBOT_JABATAN[key]}
+                    rank {rank} · bobot {bobotRank} × V {fmt6(v)}
                   </div>
                 </div>
               );
@@ -321,10 +359,10 @@ export default function HalamanHasil({ sesi }) {
       {/* ================= TABEL BORDA (LENGKAP SEPERTI EXCEL) ================= */}
       <Kartu varian="tebal" bingkai>
         <JudulKartu
-          keterangan={`Perhitungan lengkap: n = ${jumlahKandidat} kandidat, poin = (n + 1 − ranking) × bobot jabatan`}
-          aksi={<span className="chip-krem">{METODE.konsensus.split(' (')[0]}</span>}
+          keterangan={`Pembanding metode lama: n = ${jumlahKandidat} kandidat, poin = (n + 1 − ranking) × bobot jabatan`}
+          aksi={<span className="chip-krem">Weighted Borda lama</span>}
         >
-          Perhitungan Weighted Borda
+          Pembanding: Weighted Borda 3:2:1
         </JudulKartu>
 
         {/* Parameter perhitungan */}
@@ -340,9 +378,9 @@ export default function HalamanHasil({ sesi }) {
             </p>
           </div>
           <div>
-            <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">Total poin pemenang</p>
+            <p className="text-[0.62rem] uppercase tracking-wide text-netral-400">Total poin pemenang lama</p>
             <p className="angka text-sm font-semibold text-sogan-800">
-              Kandidat {pemenang?.kode ?? '—'} = {pemenang?.totalPoin ?? 0} poin
+              Kandidat {pemenangLama?.kode ?? '—'} = {pemenangLama?.totalPoin ?? 0} poin
             </p>
           </div>
         </div>
@@ -353,8 +391,8 @@ export default function HalamanHasil({ sesi }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[60rem] border-collapse text-sm">
             <caption className="sr-only">
-              Perhitungan lengkap Weighted Borda: ranking tiap decision maker, poin mentah,
-              poin setelah dikali bobot jabatan, total poin, dan rank final tiap kandidat
+              Perhitungan pembanding Weighted Borda 3:2:1: ranking tiap decision maker,
+              poin mentah, poin setelah dikali bobot jabatan, total poin, dan rank final
             </caption>
             <thead>
               <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
@@ -551,10 +589,10 @@ export default function HalamanHasil({ sesi }) {
       {/* ================= TABEL BORDA GAYA MODUL ================= */}
       <Kartu varian="tebal" bingkai>
         <JudulKartu
-          keterangan="Borda gaya modul: bobot ranking × V (S/ΣS), lalu dinormalisasi menjadi Nilai Borda"
-          aksi={<span className="chip-krem">Borda Modul</span>}
+          keterangan="Metode resmi: bobot ranking × V (S/ΣS), lalu dinormalisasi menjadi Nilai Borda"
+          aksi={<span className="chip-emas">Resmi</span>}
         >
-          Perhitungan Borda Gaya Modul
+          Perhitungan Resmi: Borda Gaya Modul
         </JudulKartu>
 
         {!modul ? (
@@ -588,26 +626,18 @@ export default function HalamanHasil({ sesi }) {
                   Bobot jabatan
                 </p>
                 <p className="angka text-sm font-semibold text-sogan-800">
-                  {pakaiBobotModul ? `${BOBOT_JABATAN.sesepuh} : ${BOBOT_JABATAN.orangtua} : ${BOBOT_JABATAN.wo}` : 'tidak dipakai (0)'}
+                  tidak dipakai (default modul)
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sogan-200 px-5 py-2.5">
-              <p className="max-w-xl text-xs leading-relaxed text-netral-600">
+            <div className="border-b border-sogan-200 px-5 py-2.5">
+              <p className="max-w-3xl text-xs leading-relaxed text-netral-600">
                 Skor yang dikali bobot ranking adalah{' '}
                 <span className="angka">V = S / ΣS</span> milik DM tersebut, bukan S mentah, karena
-                bobot kriteria tiap DM berbeda sehingga S antar DM tidak sebanding.
+                bobot kriteria tiap DM berbeda sehingga S antar DM tidak sebanding. Metode resmi
+                memakai default modul: tanpa bobot jabatan 3 : 2 : 1.
               </p>
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-sogan-700">
-                <input
-                  type="checkbox"
-                  checked={pakaiBobotModul}
-                  onChange={(e) => setPakaiBobotModul(e.target.checked)}
-                  className="h-4 w-4 accent-emas-600"
-                />
-                Pakai bobot jabatan 3 : 2 : 1
-              </label>
             </div>
 
             <p className="petunjuk-geser" aria-hidden="true">
@@ -747,12 +777,11 @@ export default function HalamanHasil({ sesi }) {
                 <span className="font-semibold text-sogan-700">Bobot rank</span> = n + 1 − ranking
                 (rank 1 mendapat bobot terbesar).{' '}
                 <span className="font-semibold text-sogan-700">V</span> = S dibagi total S milik DM
-                tersebut. Total poin Borda = jumlah (bobot rank × V × bobot jabatan bila aktif) dari
-                ketiga DM. <span className="font-semibold text-sogan-700">Nilai Borda</span> = total
-                poin Borda dibagi jumlah seluruh total, sehingga totalnya 1,000000. Pemenang adalah
-                Nilai Borda tertinggi; jika seri, ranking Sesepuh lebih tinggi menang (
-                {METODE.penentuSeri}). Pada Excel defaultnya tanpa bobot jabatan, sama seperti
-                tabel ini saat kotak centang tidak dicentang.
+                tersebut. Total poin Borda = jumlah (bobot rank × V) dari ketiga DM.{' '}
+                <span className="font-semibold text-sogan-700">Nilai Borda</span> = total poin Borda
+                dibagi jumlah seluruh total, sehingga totalnya 1,000000. Pemenang adalah Nilai Borda
+                tertinggi; jika seri, ranking Sesepuh lebih tinggi menang ({METODE.penentuSeri}).
+                Metode resmi memakai default modul: tanpa bobot jabatan 3 : 2 : 1.
               </p>
             </div>
           </>
@@ -819,12 +848,12 @@ export default function HalamanHasil({ sesi }) {
       {/* ================= GRAFIK PERBANDINGAN (S8) ================= */}
       <Kartu varian="tebal" bingkai>
         <JudulKartu
-          keterangan="Total poin Borda tiap kandidat, dipecah menurut asal poin dari masing-masing decision maker"
+          keterangan="Total poin Borda resmi tiap kandidat, dipecah menurut kontribusi masing-masing decision maker"
           aksi={<span className="chip-krem">n = {jumlahKandidat}</span>}
         >
-          Grafik Perbandingan Ranking
+          Grafik Perbandingan Borda Modul
         </JudulKartu>
-        <GrafikBorda rincian={hasil.rincian} maksPoin={maksPoin} />
+        <GrafikBorda rincian={rincianGrafik} maksPoin={maksPoin} />
       </Kartu>
 
       {/* ================= CATATAN KOMENTAR (dipindah ke Riwayat) ================= */}
@@ -843,14 +872,14 @@ export default function HalamanHasil({ sesi }) {
       {/* ================= JEJAK PERHITUNGAN ================= */}
       <BlokTeks judul="Cara membaca hasil" ikon="◈">
         Kandidat {pemenang?.kode} menang dengan{' '}
-        <span className="angka font-semibold text-sogan-800">{pemenang?.totalPoin} poin</span> dari
-        maksimum{' '}
         <span className="angka font-semibold text-sogan-800">
-          {jumlahKandidat * (BOBOT_JABATAN.sesepuh + BOBOT_JABATAN.orangtua + BOBOT_JABATAN.wo)}
-        </span>
-        . Poin maksimum terjadi bila satu kandidat menjadi ranking 1 di ketiga DM. Metode:{' '}
-        {METODE.penilaianIndividual} untuk penilaian individual, lalu {METODE.konsensus} untuk
-        konsensus. {METODE.dilarang} tidak dipakai.
+          total poin Borda {fmt6(pemenang?.totalPoinBorda)}
+        </span>{' '}
+        dan Nilai Borda{' '}
+        <span className="angka font-semibold text-sogan-800">{fmt6(pemenang?.nilaiBorda)}</span>.
+        Metode resmi: {METODE.penilaianIndividual} untuk penilaian individual, lalu{' '}
+        {METODE.konsensus} untuk konsensus. Tabel Weighted Borda 3:2:1 hanya ditampilkan sebagai
+        pembanding metode lama. {METODE.dilarang} tidak dipakai.
       </BlokTeks>
 
       <BlokTeks judul="Status acara" ikon="◈">

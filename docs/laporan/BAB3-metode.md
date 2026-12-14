@@ -17,9 +17,10 @@ Metode yang dipakai ada dua lapis:
 1. **Weighted Product (WP)** untuk penilaian individual. Tiap decision maker
    (DM) memberi bobot kriteria sendiri, lalu sistem menghitung nilai
    preferensi tiap tanggal dan menyusun peringkat dari sudut pandang DM itu.
-2. **Weighted Borda** untuk konsensus. Tiga peringkat individual digabung
-   dengan bobot suara jabatan, sehingga keputusan final memperhitungkan
-   siapa yang berpendapat, bukan sekadar berapa banyak yang memilih.
+2. **Borda Modul** untuk konsensus. Tiga peringkat individual digabung
+   dengan bobot ranking dan nilai V tiap DM, lalu dinormalisasi menjadi
+   Nilai Borda. Metode ini menjadi penentu pemenang resmi. Weighted Borda
+   3:2:1 tetap dihitung dan disimpan sebagai pembanding metode lama.
 
 Simple Additive Weighting (SAW) **tidak dipakai** di titik mana pun. WP
 dipilih karena sifatnya multiplikatif: nilai buruk pada satu kriteria tidak
@@ -83,12 +84,12 @@ tetapi setiap DM boleh menyesuaikannya pada skala 1–5. Dengan demikian, WP
 setiap DM memakai vektor nilainya sendiri ditambah C2 bersama dari WO.
 
 Tabel 3.1 di atas adalah **nilai acuan/default**. Selama tidak ada DM yang
-mengubah nilai, seluruh angka pada Tabel 3.2 (nilai S) dan Tabel 3.3 (poin
-Borda) tetap berlaku persis seperti sebelumnya. Jika seorang DM mengubah
-nilainya, hanya perhitungan DM tersebut yang berubah; nilai bersama pada
-dokumen kandidat tidak ikut tertimpa. Inilah yang membuat angka acuan E = 35
-tetap dapat dibuktikan ulang sekaligus mendukung penilaian yang berbeda
-antar-DM.
+mengubah nilai, seluruh angka pada Tabel 3.2 (nilai S) tetap berlaku persis.
+Jika seorang DM mengubah nilainya, hanya perhitungan DM tersebut yang berubah;
+nilai bersama pada dokumen kandidat tidak ikut tertimpa. Pada data acuan,
+Borda Modul menghasilkan pemenang E dengan total poin 3,381983 dan Nilai Borda
+0,298354. Angka E = 35 poin tetap dapat dibuktikan ulang sebagai pembanding
+Weighted Borda 3:2:1, bukan sebagai hasil resmi.
 
 ## 3.3 Pembobotan Kriteria per Decision Maker
 
@@ -105,9 +106,11 @@ Nilai berikut sudah final (A3) dan dikunci oleh unit test:
 | C5 | Potensi tamu | 0,20 | 0,25 | 0,15 |
 | | **Total** | **1,00** | **1,00** | **1,00** |
 
-Bobot jabatan untuk konsensus Weighted Borda: **Sesepuh 3, Orang Tua 2,
-WO 1**. Bobot jabatan ini membuat Sesepuh tetap menentukan ketika terjadi
-seri poin, tanpa menghapus suara dua pihak lain.
+Metode resmi Borda Modul **tidak memakai bobot jabatan 3:2:1**; ketiga DM
+setara pada tahap konsensus, meskipun bobot kriteria masing-masing DM tetap
+berbeda. Bobot jabatan **Sesepuh 3, Orang Tua 2, WO 1** hanya dipakai oleh
+Weighted Borda sebagai pembanding metode lama. Aturan seri tetap memberi
+prioritas pada ranking Sesepuh.
 
 ## 3.4 Perhitungan Skor Weton (C1)
 
@@ -187,23 +190,58 @@ Tampilan aplikasi membulatkan angka S dan V pada 4 desimal, tetapi peringkat
 disusun dari nilai penuh, bukan dari angka yang sudah dibulatkan, agar
 pembulatan tampilan tidak mengubah urutan.
 
-## 3.6 Konsensus dengan Weighted Borda
+## 3.6 Konsensus dengan Borda Modul
 
-Peringkat tiap DM diterjemahkan menjadi poin Borda mentah:
-
-```
-poin = n - ranking + 1
-```
-
-Untuk `n = 6`, peringkat 1 memperoleh 6 poin dan peringkat 6 memperoleh
-1 poin. Poin itu dikalikan bobot jabatan DM, lalu dijumlahkan:
+Metode resmi pada Dina Becik adalah **Borda Modul**, yaitu Borda yang
+mengalikan bobot posisi ranking dengan nilai V tiap DM. Bobot ranking untuk
+`n` kandidat sama dengan rumus Borda biasa:
 
 ```
-totalPoin_i = Σ_dm ( poinBorda(ranking_i, n) × bobotSuara_dm )
+bobotRank_i,dm = n + 1 - ranking_i,dm
 ```
 
-Contoh kandidat E: Sesepuh menempatkannya ranking 1 (6 × 3 = 18), Orang Tua
-ranking 1 (6 × 2 = 12), WO ranking 2 (5 × 1 = 5). Totalnya **35 poin**.
+Yang dikalikan bukan S mentah, melainkan **V = S / ΣS** milik DM tersebut,
+karena bobot kriteria tiap DM berbeda sehingga S antar DM tidak sebanding.
+Kontribusi dan total poin dihitung sebagai berikut:
+
+```
+kontribusi_i,dm = bobotRank_i,dm × V_i,dm
+totalPoin_i     = Σ_dm kontribusi_i,dm
+nilaiBorda_i    = totalPoin_i / Σ_i totalPoin_i
+```
+
+Dengan `n = 6`, peringkat 1 memperoleh bobot 6 dan peringkat 6 memperoleh
+bobot 1. Metode resmi memakai default **tanpa bobot jabatan 3:2:1**; seluruh
+DM setara pada tahap konsensus. Kandidat dengan Nilai Borda tertinggi menjadi
+pemenang; bila sama, ranking Sesepuh yang lebih tinggi menang.
+
+Contoh kandidat E: Sesepuh ranking 1 (6 × 1,308197 = 1,308197), Orang Tua
+ranking 1 (6 × 1,140078 = 1,140078), WO ranking 2 (5 × 0,933709 = 0,933709).
+Totalnya **3,381983** dan Nilai Borda **0,298354**.
+
+| Kandidat | Bobot rank S/O/W | Kontribusi Sesepuh | Kontribusi Orang Tua | Kontribusi WO | Total poin | Nilai Borda | Rank akhir |
+|---|---|---|---|---|---|---|---|
+| E | 6 / 6 / 5 | 1,308197 | 1,140078 | 0,933709 | **3,381983** | **0,298354** | 1 |
+| F | 5 / 4 / 6 | 0,976659 | 0,695230 | 1,124100 | 2,795989 | 0,246659 | 2 |
+| A | 4 / 5 / 4 | 0,775370 | 0,914792 | 0,705803 | 2,395965 | 0,211369 | 3 |
+| B | 3 / 3 / 2 | 0,537055 | 0,511689 | 0,313712 | 1,362456 | 0,120194 | 4 |
+| C | 2 / 2 / 3 | 0,235712 | 0,303451 | 0,510677 | 1,049839 | 0,092616 | 5 |
+| D | 1 / 1 / 1 | 0,095919 | 0,130933 | 0,122375 | 0,349227 | 0,030808 | 6 |
+| **Jumlah** | | | | | **11,335460** | **1,000000** | |
+
+Konsensus memenangkan **E (7 Agustus 2027)** dengan total poin Borda
+3,381983, Nilai Borda 0,298354, dan biaya 40 juta rupiah. Angka ini menjadi
+pengunci utama pengujian metode resmi.
+
+### 3.6.1 Pembanding Weighted Borda 3:2:1
+
+Weighted Borda lama tetap dihitung dan disimpan agar hasil Tabel 7.3 dapat
+diaudit, tetapi tidak menentukan pemenang. Rumusnya memakai poin Borda mentah
+`n - ranking + 1` dikali bobot jabatan:
+
+```
+totalPoinLama_i = Σ_dm ( poinBorda(ranking_i, n) × bobotSuara_dm )
+```
 
 | Kandidat | Poin Sesepuh | Poin Orang Tua | Poin WO | Total | Rank akhir |
 |---|---|---|---|---|---|
@@ -214,9 +252,11 @@ ranking 1 (6 × 2 = 12), WO ranking 2 (5 × 1 = 5). Totalnya **35 poin**.
 | C | 6 | 4 | 3 | 13 | 5 |
 | D | 3 | 2 | 1 | 6 | 6 |
 
-Konsensus memenangkan **E (7 Agustus 2027)** dengan 35 poin, biaya
-40 juta rupiah. Angka ini adalah angka acuan Tabel 7.3 dan menjadi salah satu
-pengunci utama pengujian (uji T5).
+Pada data acuan kedua metode sama-sama memenangkan E, tetapi nilainya berbeda:
+Borda Modul memakai skala total 11,335460 dan Nilai Borda, sedangkan Weighted
+Borda lama memakai skala poin 35. Unit test membuktikan bahwa pada data lain
+kedua metode dapat menghasilkan pemenang berbeda, sehingga metode resmi tidak
+boleh ditentukan hanya dari kebetulan data acuan.
 
 ## 3.7 Aturan Penyelesaian Seri
 
@@ -230,13 +270,16 @@ Seri dapat terjadi pada dua tingkat:
    ECMAScript sejak ES2019; perilakunya belum dikunci unit test tersendiri
    karena tidak ada skenario acuan yang menghasilkan seri sempurna pada
    nilai WP.
-2. **Seri total poin Borda antar kandidat.** Pemenang ditentukan oleh
-   **ranking Sesepuh** — jabatan tertinggi. Aturan ini sudah disepakati
-   sebagai bagian dari metode, bukan tambahan teknis.
+2. **Seri total poin Borda Modul antar kandidat.** Bila total poin atau Nilai
+   Borda sama, pemenang ditentukan oleh **ranking Sesepuh** — jabatan
+   tertinggi. Aturan ini sudah disepakati sebagai bagian dari metode, bukan
+   tambahan teknis.
 
 Kasus uji T6 memakai konstruksi seri murni: dua kandidat (A dan B) sama-sama
-memperoleh **32 poin** Borda, dan A menang karena ranking Sesepuh-nya lebih
-tinggi (1 berbanding 2). Kasus ini dikunci oleh unit test tersendiri.
+memperoleh **32 poin** pada Weighted Borda lama, dan A menang karena ranking
+Sesepuh-nya lebih tinggi (1 berbanding 2). Aturan yang sama dikunci untuk Borda
+Modul dengan total poin identik, sehingga pemenang resmi juga ditentukan
+ranking Sesepuh.
 
 ## 3.8 Gerbang Penilaian dan Penguncian Hasil
 
@@ -284,17 +327,19 @@ di server tidak mungkin berbeda.
 Validasi memakai dua pembanding independen:
 
 1. **Excel acuan** yang menghitung skenario yang sama dengan rumus Excel
-   murni. Berkas ini punya sheet pemeriksaan otomatis dan harus berbunyi
-   `SEMUA CEK LOLOS (28 PASS)` sebelum dipakai sebagai pembanding.
-2. **Unit test otomatis** yang mengunci angka acuan. Total **102 test**:
+   murni. Untuk metode resmi dipakai
+   `docs/excel-acuan/Dina_Becik_Excel_Acuan_BordaModul.xlsx`; sheet `Cek`
+   berbunyi `SEMUA CEK LOLOS (28 PASS)`. File Excel lama tetap disimpan
+   sebagai pembanding Weighted Borda 3:2:1.
+2. **Unit test otomatis** yang mengunci angka acuan. Total **105 test**:
 
 | Berkas | Jumlah | Yang dikunci |
 |---|---|---|
-| `acuan.test.js` | 51 | weton, WP (Tabel 7.2), Borda (Tabel 7.3), bobot final A3, T6 versi Excel |
+| `acuan.test.js` | 51 | weton, WP (Tabel 7.2), Weighted Borda lama (Tabel 7.3), bobot final A3, T6 versi Excel |
 | `seri.test.js` | 13 | skenario seri, termasuk T6 |
 | `kontrak.test.js` | 3 | kelengkapan 22 fungsi adapter |
 | `guardPeran.test.js` | 12 | wewenang C2 (hanya WO), kandidat, nilai per DM, dan akses konsensus |
-| `bordaModul.test.js` | 23 | Borda gaya modul (bobot rank × V) terhadap sheet `Borda_Modul` |
+| `bordaModul.test.js` | 26 | Borda Modul resmi (bobot rank × V), pemetaan `voting_hasil`, perbedaan hasil dari 3:2:1, dan aturan seri |
 
 Pemetaan ke skenario uji Panduan Proyek:
 
@@ -302,7 +347,7 @@ Pemetaan ke skenario uji Panduan Proyek:
 |---|---|---|
 | T2 | WP = Tabel 7.2 sampai 4 desimal | otomatis |
 | T3 | bobot bukan 100% ditolak | otomatis |
-| T5 | pemenang E dengan 35 poin | otomatis |
+| T5 | pemenang E; Borda Modul 3,381983 dan pembanding lama 35 poin | otomatis |
 | T6 | seri dimenangkan ranking Sesepuh | otomatis |
 | T1, T4, T7, T8 | login, gerbang voting, hasil identik, penilaian terkunci | 5 test Worker + verifikasi manual |
 
@@ -319,6 +364,9 @@ ikut berubah dalam satu perubahan yang disadari — kalau tidak, CI merah.
   tafsir di daerah lain dapat berbeda.
 - Metode memilih di antara **alternatif yang diberikan**. Sistem tidak
   menghasilkan tanggal baru di luar daftar kandidat.
-- Weighted Borda mengasumsikan peringkat tiap DM lengkap dan konsisten; bila
-  seorang DM tidak mengirim penilaian, konsensus tidak dihitung, bukan
-  dihitung dengan data sebagian.
+- Borda Modul mengasumsikan peringkat dan nilai V tiap DM lengkap dan
+  konsisten; bila seorang DM tidak mengirim penilaian, konsensus tidak
+  dihitung, bukan dihitung dengan data sebagian.
+- Borda Modul memakai V yang sudah dinormalisasi per DM. Perubahan bobot
+  kriteria seorang DM dapat mengubah V dan peringkat DM tersebut, tetapi tidak
+  mengubah V DM lain.
