@@ -2,7 +2,7 @@
  * ============================================================================
  *  Komponen: Grafik perbandingan ranking (S8)
  * ============================================================================
- *  Menampilkan total poin Weighted Borda tiap kandidat sebagai batang bertumpuk,
+ *  Menampilkan total poin Borda Modul tiap kandidat sebagai batang bertumpuk,
  *  dipecah menurut kontribusi tiap decision maker.
  *
  *  Tidak memakai pustaka grafik: cukup div + lebar persentase, supaya bundle
@@ -83,8 +83,9 @@ export default function GrafikBorda({ rincian = [], maksPoin = 0 }) {
       </ul>
 
       <p className="mt-4 text-[0.66rem] leading-relaxed text-netral-500">
-        Panjang batang sebanding dengan total poin. Bagian berwarna menunjukkan asal poin dari
-        masing-masing decision maker; bobot jabatan 3 : 2 : 1 sudah termasuk di dalamnya.
+        Panjang batang sebanding dengan total poin Borda resmi. Bagian berwarna menunjukkan
+        kontribusi masing-masing decision maker (bobot ranking × V); bobot jabatan 3 : 2 : 1 tidak
+        dipakai pada metode resmi.
       </p>
     </div>
   );

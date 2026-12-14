@@ -6,7 +6,7 @@
  *    - Semua DM (Sesepuh, Orang Tua, WO) dapat membuka halaman Riwayat untuk
  *      melihat daftar keputusan selesai (ringkasan tanggal terpilih) serta
  *      membaca dan menulis komentar DM pada masing-masing keputusan.
- *    - Poin & tautan menuju halaman Konsensus / perhitungan Weighted Borda
+ *    - Poin & tautan menuju halaman Konsensus / perhitungan Borda Modul
  *      (`/hasil/:acaraId`) HANYA ditampilkan untuk akun Sesepuh.
  * ============================================================================
  */

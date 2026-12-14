@@ -10,7 +10,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { hitungBordaModul } from '../shared/bordaModul.js';
+import { hitungBordaModul, keBarisBordaModul } from '../shared/bordaModul.js';
+import { hitungBorda } from '../shared/borda.js';
 import { KANDIDAT_TABEL_71 } from '../fixtures/dataAcuan.js';
 import { BOBOT_AWAL } from '../shared/constants.js';
 import { hitungWP } from '../shared/wp.js';
@@ -120,5 +121,60 @@ describe('Borda gaya modul — dari perhitungan aplikasi', () => {
     expect(pakai.totalPoinBorda).not.toBeCloseTo(tanpa.totalPoinBorda, 5);
     // Total tetap dinormalisasi ke 1.
     expect(pakai.rincian.reduce((j, r) => j + r.nilaiBorda, 0)).toBeCloseTo(1, 10);
+  });
+
+  it('seri total poin Borda Modul dimenangkan ranking Sesepuh', () => {
+    // A: bobot rank 3+2+2 = 7 x 0,32 = 2,24
+    // B: bobot rank 2+3+3 = 8 x 0,28 = 2,24 (seri, lalu kalah oleh ranking Sesepuh)
+    // C: bobot rank 1+1+1 = 3 x 0,40 = 1,20
+    const vPerDm = {
+      sesepuh: { A: 0.32, B: 0.28, C: 0.4 },
+      orangtua: { A: 0.32, B: 0.28, C: 0.4 },
+      wo: { A: 0.32, B: 0.28, C: 0.4 },
+    };
+    const rankingPerDm = {
+      sesepuh: { A: 1, B: 2, C: 3 },
+      orangtua: { A: 2, B: 1, C: 3 },
+      wo: { A: 2, B: 1, C: 3 },
+    };
+    const hasil = hitungBordaModul({ vPerDm, rankingPerDm });
+    const a = hasil.rincian.find((r) => r.kode === 'A');
+    const b = hasil.rincian.find((r) => r.kode === 'B');
+    expect(a.totalPoinBorda).toBeCloseTo(b.totalPoinBorda, 12);
+    expect(hasil.pemenang).toBe('A');
+    expect(a.rankingFinal).toBe(1);
+    expect(hasil.seriTeratasi).toBe(true);
+  });
+
+  it('hasil resmi bisa berbeda dari Weighted Borda 3:2:1', () => {
+    const vPerDm = {
+      sesepuh: { A: 0.4, B: 0.3, C: 0.3 },
+      orangtua: { A: 0.4, B: 0.3, C: 0.3 },
+      wo: { A: 0.1, B: 0.1, C: 0.8 },
+    };
+    const rankingPerDm = {
+      sesepuh: { A: 1, B: 2, C: 3 },
+      orangtua: { A: 1, B: 2, C: 3 },
+      wo: { C: 1, B: 2, A: 3 },
+    };
+
+    expect(hitungBordaModul({ vPerDm, rankingPerDm }).pemenang).toBe('C');
+    expect(hitungBorda(rankingPerDm).pemenang).toBe('A');
+  });
+
+  it('keBarisBordaModul memetakan field resmi untuk voting_hasil', () => {
+    const baris = keBarisBordaModul(hitungDariExcel()).find((r) => r.kandidat_kode === 'E');
+    expect(baris).toMatchObject({
+      bobot_rank_sesepuh: 6,
+      bobot_rank_ortu: 6,
+      bobot_rank_wo: 5,
+      ranking_borda: 1,
+      seri_borda: false,
+    });
+    expect(baris.total_poin_borda).toBeCloseTo(3.381983, 5);
+    expect(baris.nilai_borda).toBeCloseTo(0.298354, 5);
+    expect(baris.kontribusi_sesepuh).toBeCloseTo(1.308197, 5);
+    expect(baris.kontribusi_ortu).toBeCloseTo(1.140078, 5);
+    expect(baris.kontribusi_wo).toBeCloseTo(0.933709, 5);
   });
 });

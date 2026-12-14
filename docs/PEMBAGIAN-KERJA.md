@@ -33,10 +33,10 @@ docs/EXCEL-ACUAN.md          ← dokumentasi hitungan Excel
 
 | # | Tugas | Target | Status |
 |---|---|---|---|
-| A1 | Verifikasi fungsi WP/Borda terhadap Tabel 7.2 & 7.3 | Minggu 1 | ✅ Selesai (51 test acuan; 102 test root) |
-| A2 | Buat Excel acuan terpisah (bukti hitung manual) | Minggu 1 | ✅ (`docs/excel-acuan/Dina_Becik_Excel_Acuan.xlsx`, 28 PASS) |
+| A1 | Verifikasi WP (Tabel 7.2), Borda Modul resmi, dan pembanding Weighted Borda (Tabel 7.3) | Minggu 1 | ✅ Selesai (51 test acuan + 26 test Borda Modul; 105 test root) |
+| A2 | Buat Excel acuan terpisah (bukti hitung manual) | Minggu 1 | ✅ (`Dina_Becik_Excel_Acuan.xlsx` dan `Dina_Becik_Excel_Acuan_BordaModul.xlsx`, keduanya 28 PASS) |
 | A3 | Kunci kriteria & bobot final setelah konfirmasi dosen | Minggu 1 | ✅ Dikonfirmasi 16 Nov 2026; masuk lewat PR #15 (lihat `docs/EXCEL-ACUAN.md`) |
-| A4 | Tinjau hasil hitung di database (peninjau silang untuk Alia) | Minggu 2–4 | ✅ Dikonfirmasi Agni 19 Nov 2026; uji T7 + bukti Firebase nyata (`voting_hasil` E=35, kirim ulang 409) |
+| A4 | Tinjau hasil hitung di database (peninjau silang untuk Alia) | Minggu 2–4 | ✅ Dikonfirmasi Agni 19 Nov 2026; bukti Firebase nyata sebelum Borda Modul resmi (`voting_hasil` E=35, kirim ulang 409) |
 | A5 | Jaga jadwal & pimpin rapat 2×/minggu | Minggu 1–5 | ✅ Jadwal & koordinasi merge terjaga; notulen rapat tidak disimpan di repo |
 | A6 | Tulis bagian metode pada laporan | Minggu 5 | ✅ `docs/laporan/BAB3-metode.md` (PR #16) |
 
@@ -188,13 +188,14 @@ docs/panduan-proyek.pdf      ← acuan
 | N7 | Tulis naskah demo 7 menit | Minggu 5 | ✅ Draf final pasca revisi dosen (`docs/laporan/NASKAH-DEMO-N7.md`, PR #52) |
 | N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
 | N9 | Draf BAB 4 & BAB 5 (hasil, pembahasan, kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
-| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | 🟡 Berjalan: N6/N7/PEMBAGIAN-KERJA disinkronkan; fixture/angka acuan tetap menunggu keputusan Excel final Agni (#40) |
+| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | ✅ Borda Modul resmi tersinkron di N6/N7/BAB3–BAB5/Excel (PR #53); menunggu review |
 
 ### Catatan penting untuk kamu
 
-⚠️ **Jangan mengubah `src/fixtures/dataAcuan.js` sendirian saat revisi acuan.**
-File itu dikunci test; sinkronkan dengan Excel Acuan final Agni (#40) dan perbarui
-fixture + test + dokumen secara terkoordinasi.
+⚠️ **Jangan mengubah `src/fixtures/dataAcuan.js` sendirian.**
+File itu dipakai WP dan pembanding Weighted Borda 3:2:1, serta dikunci test.
+Metode resmi Borda Modul dihitung dari V hasil WP. Kalau fixture berubah,
+perbarui Excel Borda Modul, test, dan dokumen secara terkoordinasi.
 
 Jika butuh data uji baru (misalnya skenario seri), buat file **terpisah**:
 `src/fixtures/dataUjiSeri.js`.
@@ -202,7 +203,7 @@ Jika butuh data uji baru (misalnya skenario seri), buat file **terpisah**:
 **Revisi dosen:** Kelola Data dibagi per peran — Sesepuh mengisi identitas hajatan &
 kandidat, Wedding Organizer mengisi C2 (biaya), dan setiap DM mengisi C1/C3/C4/C5 versinya
 sendiri (C1 weton otomatis menjadi acuan/nilai awal yang boleh disesuaikan). Konsensus &
-Weighted Borda hanya tampil di akun Sesepuh; komentar DM ada di halaman Riwayat per
+Borda Modul hanya tampil di akun Sesepuh; komentar DM ada di halaman Riwayat per
 keputusan.
 
 ### Peninjau kamu
@@ -257,15 +258,15 @@ Dan kelompok harus lulus:
 - [x] T2 WP = Tabel 7.2 sampai 4 desimal — `src/tests/acuan.test.js` (18/18 nilai S & ranking)
 - [x] T3 Bobot bukan 100% ditolak — `src/tests/acuan.test.js` (90% dan 110% ditolak)
 - [x] T4 Voting terkunci saat baru 2 DM kirim — `src/tests/acuan.test.js` (`cekGerbangVoting`)
-- [x] T5 Pemenang E, 35 poin — `src/tests/acuan.test.js` (Tabel 7.3)
+- [x] T5 Pemenang E — Borda Modul 3,381983 (`bordaModul.test.js`) dan pembanding lama 35 poin (`acuan.test.js`)
 - [x] T6 Seri dimenangkan ranking Sesepuh — `src/tests/acuan.test.js` + `src/tests/seri.test.js`
 - [ ] T7 Hasil identik di 3 browser
 - [x] T8 Penilaian terkirim tidak bisa diubah — `worker/test/worker.test.js` (kiriman ulang ditolak `409`)
 - [x] T9 Ganti bobot 1 DM tidak mempengaruhi DM lain — `src/tests/acuan.test.js`
-- [x] T10 Ekspor PDF = isi layar - `Page.printToPDF` 2 halaman, memuat Kandidat E dan 35 poin; `.tanpa-cetak` (komentar/form) tidak ikut tercetak
+- [x] T10 Ekspor PDF = isi layar - `Page.printToPDF` 2 halaman, memuat Kandidat E dan hasil Borda; `.tanpa-cetak` (komentar/form) tidak ikut tercetak
 
 Catatan: T2–T6, T8, T9 dicentang karena ada test otomatis yang menguncinya di `main`
-(102 test root + 5 test Worker). T10 sudah dicentang lewat uji PDF. T1 dan T7 belum dicentang karena butuh uji
+(105 test root + 5 test Worker). T10 sudah dicentang lewat uji PDF. T1 dan T7 belum dicentang karena butuh uji
 langsung: tiga akun Firebase asli di browser (kartu akun demo sudah dihapus di PR #26)
 dan tiga browser berbeda. T10 sudah diverifikasi di mode demo lewat PDF (2 halaman,
-E = 35 poin, komentar tidak tercetak); fitur S10 ada di PR #32.
+hasil Borda, komentar tidak tercetak); fitur S10 ada di PR #32.

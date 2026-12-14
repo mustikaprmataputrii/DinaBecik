@@ -7,8 +7,9 @@
  *
  *  Cara kerjanya (ini yang membedakan "bukti" dari "hiasan"):
  *    1. Ambil data contoh dari fixture yang dikunci 51 unit test.
- *    2. Hitung ULANG dengan hitungWP() + hitungBorda() — fungsi yang sama
- *       persis dengan yang dipakai halaman Penilaian dan Konsensus.
+ *    2. Hitung ULANG dengan hitungWP() + hitungBordaModul() (resmi) dan
+ *       hitungBorda() (pembanding lama) — fungsi yang sama dengan halaman
+ *       Penilaian dan Konsensus.
  *    3. Bandingkan hasil hitung dengan angka yang tertulis di laporan.
  *    4. Tampilkan keduanya berdampingan + tanda cocok / tidak cocok.
  *
@@ -36,6 +37,7 @@ import {
 } from '../fixtures/dataAcuan.js';
 import { hitungWP, rankingDariWP } from '../shared/wp.js';
 import { hitungBorda } from '../shared/borda.js';
+import { hitungBordaModul } from '../shared/bordaModul.js';
 import { DECISION_MAKERS, URUTAN_DM } from '../shared/constants.js';
 
 /** Toleransi pembanding nilai S: angka laporan ditulis 4 desimal. */
@@ -127,11 +129,14 @@ export default function PanelBuktiAkurasi() {
       wp[dm] = hitungWP(KANDIDAT_UNTUK_WP, BOBOT_DEMO[dm]);
     }
 
-    // 2. Ranking tiap DM -> Weighted Borda
+    // 2. Ranking + V tiap DM -> Borda Modul resmi dan Weighted Borda lama
     const ranking = {};
+    const vPerDm = {};
     for (const dm of URUTAN_DM) {
       ranking[dm] = rankingDariWP(wp[dm].hasil);
+      vPerDm[dm] = Object.fromEntries(wp[dm].hasil.map((h) => [h.kode, h.v]));
     }
+    const bordaModul = hitungBordaModul({ vPerDm, rankingPerDm: ranking });
     const borda = hitungBorda(ranking);
 
     // 3. Bandingkan dengan angka laporan
@@ -188,11 +193,15 @@ export default function PanelBuktiAkurasi() {
     const totalPemeriksaan = jumlahKandidat * URUTAN_DM.length * 2 + ACUAN_TABEL_73.length * 2;
     const totalCocok = cocokS + cocokRanking + cocokPoin + cocokFinal;
 
-    const kandidatPemenang = KANDIDAT_TABEL_71.find((k) => k.kode === borda.pemenang) ?? null;
+    const kandidatPemenang =
+      KANDIDAT_TABEL_71.find((k) => k.kode === bordaModul.pemenang) ?? null;
+    const barisModul = bordaModul.rincian.find((r) => r.kode === bordaModul.pemenang);
 
     return {
       wp,
       borda,
+      bordaModul,
+      barisModul,
       kandidatPemenang,
       barisWP,
       barisBorda,
@@ -215,8 +224,8 @@ export default function PanelBuktiAkurasi() {
   const kotak = [
     { label: 'Nilai S (WP)', cocok: bukti.cocokS, total: bukti.jumlahKandidat * 3 },
     { label: 'Ranking WP', cocok: bukti.cocokRanking, total: bukti.jumlahKandidat * 3 },
-    { label: 'Poin Borda', cocok: bukti.cocokPoin, total: bukti.barisBorda.length },
-    { label: 'Ranking final', cocok: bukti.cocokFinal, total: bukti.barisBorda.length },
+    { label: 'Poin Borda lama', cocok: bukti.cocokPoin, total: bukti.barisBorda.length },
+    { label: 'Ranking final lama', cocok: bukti.cocokFinal, total: bukti.barisBorda.length },
   ];
 
   return (
@@ -283,9 +292,9 @@ export default function PanelBuktiAkurasi() {
       <div className="border-t border-sogan-200 bg-krem-100/60 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs leading-relaxed text-netral-600">
-            Pemenang menurut hitungan:{' '}
+            Pemenang Borda Modul menurut hitungan:{' '}
             <span className="font-semibold text-sogan-800">
-              Kandidat {bukti.borda.pemenang}
+              Kandidat {bukti.bordaModul.pemenang}
             </span>{' '}
             —{' '}
             <BadgeWeton
@@ -295,9 +304,17 @@ export default function PanelBuktiAkurasi() {
             />{' '}
             {tanggalPanjang(bukti.kandidatPemenang?.tanggal)} ·{' '}
             <span className="angka font-semibold text-emas-700">
-              {bukti.barisBorda.find((b) => b.kode === bukti.borda.pemenang)?.poin ?? 0} poin
+              {Number(bukti.barisModul?.totalPoinBorda ?? 0).toFixed(6)} poin
+            </span>{' '}
+            · Nilai Borda{' '}
+            <span className="angka font-semibold text-emas-700">
+              {Number(bukti.barisModul?.nilaiBorda ?? 0).toFixed(6)}
             </span>{' '}
             · Rp {bukti.kandidatPemenang?.biaya ?? PEMENANG_ACUAN.biaya} juta
+          </p>
+          <p className="text-[0.66rem] text-netral-500">
+            Pembanding Weighted Borda 3:2:1: Kandidat {bukti.borda.pemenang} ={' '}
+            {bukti.barisBorda.find((b) => b.kode === bukti.borda.pemenang)?.poin ?? 0} poin
           </p>
         </div>
       </div>
@@ -378,7 +395,7 @@ export default function PanelBuktiAkurasi() {
       <div className="border-t border-sogan-200">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3">
           <h3 className="text-sm font-semibold text-sogan-800">
-            Weighted Borda — pembanding Tabel 7.3
+            Weighted Borda 3:2:1 — pembanding Tabel 7.3
           </h3>
           <span className="text-[0.62rem] text-netral-400">
             n = {bukti.jumlahKandidat} · poin = (n − ranking + 1) × bobot jabatan
@@ -391,7 +408,7 @@ export default function PanelBuktiAkurasi() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[30rem] border-collapse text-sm">
             <caption className="sr-only">
-              Perbandingan total poin Weighted Borda hasil hitung dengan angka Tabel 7.3
+              Perbandingan total poin Weighted Borda 3:2:1 hasil hitung dengan angka Tabel 7.3
             </caption>
             <thead>
               <tr className="border-b border-sogan-300 bg-sogan-50/80 text-left">
@@ -469,9 +486,10 @@ export default function PanelBuktiAkurasi() {
           Panel ini <span className="font-semibold text-sogan-700">menghitung ulang</span> data
           contoh {ACARA_CONTOH.neptu_pria} + {ACARA_CONTOH.neptu_wanita} neptu dengan{' '}
           <span className="font-semibold text-sogan-700">fungsi yang sama</span> dengan halaman
-          Penilaian &amp; Konsensus, lalu membandingkannya dengan angka di laporan. Angka di kolom
-          laporan tidak pernah dipakai untuk menghitung apa pun — hanya sebagai pembanding. Panel ini
-          selalu memakai data contoh, terpisah dari data aktif Anda di{' '}
+          Penilaian &amp; Konsensus. Pemenang memakai Borda Modul; tabel Weighted Borda 3:2:1 di
+          bawah hanya pembanding metode lama. Angka di kolom laporan tidak pernah dipakai untuk
+          menghitung apa pun — hanya sebagai pembanding. Panel ini selalu memakai data contoh,
+          terpisah dari data aktif Anda di{' '}
           <Link to="/kelola" className="font-medium text-emas-700 underline decoration-emas-400/60 hover:text-emas-800">
             Kelola Data
           </Link>

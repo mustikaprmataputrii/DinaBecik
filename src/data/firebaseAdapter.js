@@ -416,13 +416,41 @@ export async function getHasilVoting(acaraId = ACARA_DEMO_ID) {
         row.v_sesepuh != null
           ? { sesepuh: row.v_sesepuh, orangtua: row.v_ortu, wo: row.v_wo }
           : null,
+      // Hasil resmi Borda gaya modul. Data lama belum punya field ini.
+      totalPoinBorda: row.total_poin_borda ?? null,
+      nilaiBorda: row.nilai_borda ?? null,
+      rankingBorda: row.ranking_borda ?? null,
+      seriBorda: row.seri_borda === true,
+      bobotRank:
+        row.bobot_rank_sesepuh != null
+          ? {
+              sesepuh: row.bobot_rank_sesepuh,
+              orangtua: row.bobot_rank_ortu,
+              wo: row.bobot_rank_wo,
+            }
+          : null,
+      kontribusi:
+        row.kontribusi_sesepuh != null
+          ? {
+              sesepuh: row.kontribusi_sesepuh,
+              orangtua: row.kontribusi_ortu,
+              wo: row.kontribusi_wo,
+            }
+          : null,
     };
-  }).sort((a, b) => a.rankingFinal - b.rankingFinal);
+  });
+  const urutModul = rincian.length > 0 && rincian.every((row) => row.rankingBorda != null);
+  rincian.sort((a, b) =>
+    urutModul ? a.rankingBorda - b.rankingBorda : a.rankingFinal - b.rankingFinal
+  );
   return {
     jumlahKandidat: rincian.length,
     rincian,
-    pemenang: rincian.find((row) => row.rankingFinal === 1)?.kode ?? null,
-    seriTeratasi: rincian.some((row) => row.seri),
+    pemenang:
+      rincian.find((row) => row.rankingBorda === 1)?.kode ??
+      rincian.find((row) => row.rankingFinal === 1)?.kode ??
+      null,
+    seriTeratasi: rincian.some((row) => row.seriBorda || row.seri),
   };
 }
 export async function simpanHasilVoting() {

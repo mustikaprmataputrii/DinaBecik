@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
 import { hitungWP } from '../../src/shared/wp.js';
 import { hitungBorda, keBarisVotingHasil } from '../../src/shared/borda.js';
+import { hitungBordaModul, keBarisBordaModul } from '../../src/shared/bordaModul.js';
 import { BOBOT_AWAL, URUTAN_DM } from '../../src/shared/constants.js';
 
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -321,13 +322,24 @@ async function finalisasiVoting(env, acaraId) {
     const rankings = Object.fromEntries(URUTAN_DM.map((role) => [role, Object.fromEntries(byRole.get(role).map((row) => [row.kode, row.ranking]))]));
     // V = S / ΣS tiap DM, dipakai tabel Borda gaya modul.
     const vByRole = Object.fromEntries(URUTAN_DM.map((role) => [role, Object.fromEntries(byRole.get(role).map((row) => [row.kode, row.v]))]));
-    const result = hitungBorda(rankings);
-    const detail = new Map(result.rincian.map((item) => [item.kode, item]));
+    // Metode resmi: Borda gaya modul (bobot ranking x V). Weighted Borda
+    // 3:2:1 tetap dihitung dan disimpan sebagai pembanding angka lama.
+    const resultLama = hitungBorda(rankings);
+    const result = hitungBordaModul({ vPerDm: vByRole, rankingPerDm: rankings });
+    const detail = new Map(resultLama.rincian.map((item) => [item.kode, item]));
+    const modulByKode = new Map(
+      keBarisBordaModul(result).map((row) => {
+        const { kandidat_kode, ...field } = row;
+        return [kandidat_kode, field];
+      })
+    );
     const timestamp = new Date().toISOString();
-    const writes = keBarisVotingHasil(result).map((row) => {
+    const writes = keBarisVotingHasil(resultLama).map((row) => {
       const info = detail.get(row.kandidat_kode);
+      const modul = modulByKode.get(row.kandidat_kode);
       return updateWrite(`${event.name}/voting_hasil/${encodeURIComponent(row.kandidat_kode)}`, {
         ...row,
+        ...modul,
         ranking_sesepuh: info.rankingPerDm.sesepuh,
         ranking_orangtua: info.rankingPerDm.orangtua,
         ranking_wo: info.rankingPerDm.wo,

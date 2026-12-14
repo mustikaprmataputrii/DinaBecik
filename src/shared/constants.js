@@ -5,11 +5,11 @@
  *  File ini adalah satu-satunya tempat nilai berikut boleh didefinisikan:
  *    - daftar kriteria & tipe (benefit/cost)
  *    - bobot awal tiap decision maker
- *    - bobot suara jabatan
+ *    - bobot suara jabatan (pembanding Weighted Borda lama)
  *    - tabel neptu hari & pasaran
  *    - aturan skor weton (C1)
  *    - status acara
- *    - bobot suara Borda
+ *    - bobot jabatan untuk pembanding Borda lama
  *
  *  JANGAN menulis ulang nilai-nilai ini di file lain. Import dari sini.
  *  Acuan: Panduan Proyek Dina Becik bagian 4, 5, 6.1, 6.3, 8.
@@ -20,7 +20,7 @@
  * 1. DECISION MAKER & BOBOT SUARA JABATAN  (Panduan bagian 4)
  * ------------------------------------------------------------------------- */
 
-/** Bobot suara jabatan untuk Weighted Borda. Sesepuh tertinggi. */
+/** Bobot suara jabatan untuk pembanding Weighted Borda lama. Sesepuh tertinggi. */
 export const BOBOT_JABATAN = Object.freeze({
   sesepuh: 3,
   orangtua: 2,
@@ -263,7 +263,8 @@ export const ATURAN_SISTEM = Object.freeze([
 
 export const METODE = Object.freeze({
   penilaianIndividual: 'Weighted Product (WP)',
-  konsensus: 'Weighted Borda (voting berbobot jabatan)',
+  konsensus: 'Borda Modul (bobot ranking × V)',
+  konsensusLama: 'Weighted Borda 3:2:1 (pembanding)',
   penentuSeri: 'Ranking Sesepuh (jabatan tertinggi)',
   dilarang: 'Simple Additive Weighting (SAW)',
 });

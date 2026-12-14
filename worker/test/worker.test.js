@@ -225,8 +225,17 @@ test('T1/T4/T7/T8: auth, gerbang tiga DM, hasil bersama, dan penilaian terkunci'
       .map(([name, data]) => ({ id: name.split('/').at(-1), ...data }))
       .sort((a, b) => a.ranking_final - b.ranking_final);
     assert.equal(results.length, KANDIDAT_TABEL_71.length);
-    assert.equal(results[0].id, 'E', 'T7: hasil final memakai Weighted Borda yang sama untuk semua pembaca');
-    assert.equal(results[0].total_poin, 35);
+    assert.equal(results[0].id, 'E', 'T7: hasil final memakai Borda Modul yang sama untuk semua pembaca');
+    assert.equal(results[0].total_poin, 35, 'Weighted Borda lama tetap disimpan sebagai pembanding');
+    const juaraModul = results.find((row) => row.ranking_borda === 1);
+    assert.equal(juaraModul.id, acaraSelesai.pemenang_kode, 'pemenang_kode harus berasal dari Borda Modul');
+    assert.ok(juaraModul.total_poin_borda > 0);
+    assert.ok(juaraModul.nilai_borda > 0);
+    assert.equal(
+      results.reduce((jumlah, row) => jumlah + row.nilai_borda, 0).toFixed(6),
+      '1.000000',
+      'Nilai Borda seluruh kandidat harus berjumlah 1'
+    );
 
     const resend = await post('submit', 'uid-sesepuh');
     assert.equal(resend.status, 409, 'T8: kiriman yang sudah terkunci ditolak');

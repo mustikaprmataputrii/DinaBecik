@@ -1,14 +1,16 @@
 # Naskah Demo 7 Menit — Dina Becik (N7)
 
-> Target durasi: ±7 menit. Fokus: masalah → alur WP+Borda → hasil → bukti kualitas.
-> Catatan: angka/klaim hasil di bawah memakai **data acuan baseline** (Tabel 7.1–7.3, Excel 28 PASS) sampai Excel Acuan revisi Agni (#40) final.
+> Target durasi: ±7 menit. Fokus: masalah → alur WP + Borda Modul → hasil → bukti kualitas.
+> Catatan: angka WP memakai Tabel 7.1–7.2; angka konsensus memakai **Borda Modul**
+> dari `Dina_Becik_Excel_Acuan_BordaModul.xlsx` (28 PASS). Weighted Borda 3:2:1
+> hanya ditampilkan sebagai pembanding.
 
 ## Ringkasan alur (untuk hafalan)
 
 1. Buka Dashboard & jelaskan konteks 3 DM.
 2. **Sesepuh** kelola identitas/kandidat; **WO** isi C2 biaya; **tiap DM** isi C1/C3/C4/C5 (C1 acuan weton, bisa disesuaikan) dan bobot total 100%.
 3. Tiap DM hitung & kirim penilaian WP (terkunci).
-4. **Sesepuh** buka Konsensus: jelaskan Borda dan pemenang.
+4. **Sesepuh** buka Konsensus: jelaskan Borda Modul dan pemenang.
 5. Semua DM buka Riwayat: ringkasan tanggal terpilih + komentar per keputusan.
 6. Tutup dengan pembuktian (test, data acuan baseline, batasan/revisi).
 
@@ -18,15 +20,15 @@
 sebuah Group Decision Support System untuk membantu keluarga memilih satu
 tanggal hajatan terbaik. Sistem ini menggabungkan **weton** dengan metode
 **Weighted Product (WP)** untuk penilaian per decision maker, lalu **Weighted
-Borda** untuk konsensus tiga pihak: Sesepuh, Orang Tua, dan Wedding Organizer.
-Pasca revisi dosen, hak kelola data dibagi per peran, Konsensus khusus Sesepuh,
-dan komentar keputusan ada di Riwayat.”
+Borda Modul** untuk konsensus tiga pihak: Sesepuh, Orang Tua, dan Wedding
+Organizer. Pasca revisi dosen, hak kelola data dibagi per peran, Konsensus
+khusus Sesepuh, dan komentar keputusan ada di Riwayat.”
 
 ## 2) Konteks masalah & data (0:45–1:45)
 
 - Buka halaman **Dashboard**.
 - Jelaskan masalah: tanggal harus diterima bersama, bukan dipilih sepihak.
-- Tunjukkan 3 DM dan bobot suara Borda: Sesepuh 3, Orang Tua 2, WO 1.
+- Tunjukkan 3 DM: Borda Modul memperlakukan ketiganya setara; ranking Sesepuh menjadi penentu jika seri.
 - Buka **Kelola Data/Kandidat**: jelaskan 6 kandidat (A–F) dengan atribut C1–C5.
 - Tekankan revisi dosen: **Sesepuh** kelola identitas/kandidat; **WO** isi C2 biaya; **setiap DM** isi C1/C3/C4/C5 versinya. C1 diawali acuan weton otomatis, dapat disesuaikan per DM (skala 1–5).
 
@@ -43,16 +45,16 @@ dan komentar keputusan ada di Riwayat.”
 
 - Login sebagai **Sesepuh** (menu Konsensus hanya Sesepuh).
 - Buka **Konsensus/Hasil**.
-- Tunjukkan pemenang baseline: **Kandidat E (2027-08-07, Sabtu Legi)** dengan **35 poin Borda**.
-- Jelaskan Borda: poin = `n - ranking + 1`, dikali bobot jabatan (3:2:1), lalu dijumlahkan.
-- Sebutkan urutan baseline: E 35, F 29, A 26, B 17, C 13, D 6.
+- Tunjukkan pemenang resmi: **Kandidat E (2027-08-07, Sabtu Legi)** dengan **total poin Borda 3,381983** dan **Nilai Borda 0,298354**.
+- Jelaskan Borda Modul: bobot ranking = `n - ranking + 1`, dikali V = S/ΣS tiap DM, lalu dijumlahkan dan dinormalisasi menjadi Nilai Borda. Tanpa bobot jabatan 3:2:1.
+- Sebutkan urutan resmi: E 3,381983; F 2,795989; A 2,395965; B 1,362456; C 1,049839; D 0,349227.
+- Tunjukkan tabel Weighted Borda 3:2:1 sebagai pembanding: E 35, F 29, A 26, B 17, C 13, D 6.
 - Buka **Riwayat** (semua DM): tunjukkan ringkasan tanggal terpilih dan komentar per keputusan.
-- Catatan: angka baseline Tabel 7.1–7.3; final menunggu Excel Acuan revisi Agni (#40).
 
 ## 5) Penutup & bukti kualitas (5:15–6:15)
 
-- Sebutkan pengujian: **67/67 test aplikasi + 5/5 test Worker lulus** (termasuk 51 acuan + 13 seri + 3 kontrak).
-- Sebutkan Excel acuan: **28 PASS** (baseline; sinkron saat Excel revisi #40 final).
+- Sebutkan pengujian: **105/105 test aplikasi + 5/5 test Worker lulus** (termasuk 51 acuan + 13 seri + 3 kontrak + 12 guard peran + 26 Borda Modul).
+- Sebutkan Excel acuan Borda Modul: **28 PASS**.
 - Tekankan batasan: SAW tidak dipakai, bobot harus 100%, penilaian terkunci setelah kirim, C2 cost juta rupiah, C1 acuan weton dapat disesuaikan per DM.
 - Tutup: “Dengan Dina Becik, keputusan tanggal hajatan menjadi transparan, dapat diaudit, dan disepakati bersama.”
 
@@ -72,10 +74,11 @@ Pasca revisi dosen, skor otomatis ini menjadi acuan awal dan DM dapat
 menyesuaikan C1-nya.”
 
 ### 3. Bagaimana Borda bekerja di sini?
-“Setiap DM menghasilkan ranking dari WP. Ranking diubah ke poin Borda
-`n - ranking + 1` (n=6). Poin tiap DM dikalikan bobot jabatan: Sesepuh 3,
-Orang Tua 2, WO 1, lalu dijumlahkan. Total tertinggi menjadi pemenang.
-Contoh baseline: E mendapat 35 poin.”
+“Setiap DM menghasilkan ranking dan V = S/ΣS dari WP. Bobot ranking =
+`n - ranking + 1` (n=6), lalu dikalikan V milik DM tersebut dan dijumlahkan
+menjadi total poin Borda. Total dinormalisasi menjadi Nilai Borda; nilai
+tertinggi menang. Metode resmi tidak memakai bobot jabatan 3:2:1. Contoh:
+E mendapat total 3,381983 dan Nilai Borda 0,298354.”
 
 ### 4. Bagaimana kalau bobot bukan 100%?
 “Sistem menolak. Validasi ada di UI dan di fungsi logika `normalisasiBobot`/
@@ -83,10 +86,11 @@ Contoh baseline: E mendapat 35 poin.”
 bobot tidak valid. Ini juga diuji otomatis (uji T3).”
 
 ### 5. Apa bukti hasilnya benar?
-“Kami punya 79 unit test aplikasi + 5 test Worker yang lulus, termasuk 51 test acuan, 13 skenario seri, 3 kontrak, 12 guard peran, dan 23 Borda modul yang
-mengunci angka Tabel 7.2/7.3 baseline. Ada juga Excel acuan 28 PASS sebagai
-pembanding manual. Setelah revisi dosen, angka final akan disinkronkan dengan Excel Acuan
-revisi Agni (#40) dan test/dokumen diperbarui bersama.”
+“Kami punya 105 unit test aplikasi + 5 test Worker yang lulus, termasuk 51 test
+acuan, 13 skenario seri, 3 kontrak, 12 guard peran, dan 26 Borda Modul yang
+mengunci angka WP serta hasil konsensus resmi. Ada juga Excel Borda Modul
+dengan 28 PASS sebagai pembanding manual. Weighted Borda 3:2:1 tetap diuji
+sebagai pembanding metode lama.”
 
 ## Checklist sebelum demo
 

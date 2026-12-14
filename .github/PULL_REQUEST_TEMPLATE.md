@@ -25,7 +25,7 @@
 
 ## Checklist wajib
 
-- [ ] `npm test` **lulus semua** (50 test)
+- [ ] `npm test` **lulus semua** (105 test aplikasi + 5 test Worker)
 - [ ] Tidak mengubah angka di `src/fixtures/dataAcuan.js`
 - [ ] Tidak mengubah `src/shared/constants.js` tanpa persetujuan kelompok
 - [ ] Tidak ada warna hardcoded (pakai `src/styles/tokens.js`)
@@ -36,7 +36,8 @@
 ## Untuk perubahan yang menyentuh perhitungan
 
 - [ ] Hasil masih cocok dengan **Tabel 7.2** (S & ranking per DM)
-- [ ] Hasil masih cocok dengan **Tabel 7.3** (poin Borda, pemenang E = 35)
+- [ ] Hasil resmi masih cocok dengan **Borda Modul** (E = 3,381983; Nilai Borda 0,298354)
+- [ ] Pembanding **Tabel 7.3** tetap cocok (poin Weighted Borda lama, E = 35)
 
 ## Sudah ditinjau oleh
 

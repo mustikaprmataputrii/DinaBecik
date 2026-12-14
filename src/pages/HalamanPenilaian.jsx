@@ -171,7 +171,7 @@ export default function HalamanPenilaian({ sesi }) {
               {terkunci ? 'Terkunci' : 'Belum dikirim'}
             </span>
             <span className="chip-emas">
-              Bobot suara <span className="angka font-semibold">{dm?.bobotSuara ?? '-'}</span>
+              Konsensus <span className="font-semibold">Borda Modul</span>
             </span>
           </div>
         </div>
@@ -494,7 +494,7 @@ export default function HalamanPenilaian({ sesi }) {
         {acara?.nama_acara} · status{' '}
         <span className="font-semibold text-sogan-800">{acara?.status}</span>.{' '}
         {semuaKirim
-          ? 'Ketiga DM sudah mengirim; konsensus Weighted Borda sudah dihitung.'
+          ? 'Ketiga DM sudah mengirim; konsensus Borda Modul sudah dihitung.'
           : `Menunggu ${URUTAN_DM.length - sudahKirim} DM lagi.`}
       </BlokTeks>
     </div>

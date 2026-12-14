@@ -69,8 +69,7 @@ export default function Layout({ sesi, onLogout, children }) {
                 <div className="text-right">
                   <div className="text-sm font-medium text-krem-100">{dm?.nama ?? sesi.username}</div>
                   <div className="text-xs text-emas-300/80">
-                    Bobot suara{' '}
-                    <span className="angka font-semibold text-emas-300">{dm?.bobotSuara ?? '-'}</span>
+                    Konsensus <span className="font-semibold text-emas-300">Borda Modul</span>
                   </div>
                 </div>
                 <button
@@ -131,7 +130,7 @@ export default function Layout({ sesi, onLogout, children }) {
                 Dina Becik — GDSS Penentuan Hari Baik Hajatan
               </p>
               <p className="mt-1 text-krem-200/70">
-                Berbasis Weton dan Logika Modern · Metode: Weighted Product + Weighted Borda
+                Berbasis Weton dan Logika Modern · Metode: Weighted Product + Borda Modul
               </p>
             </div>
             <div className="text-right">

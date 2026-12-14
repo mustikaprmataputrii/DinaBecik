@@ -21,6 +21,7 @@
 import { KRITERIA, BOBOT_AWAL, STATUS_ACARA, DECISION_MAKERS } from '../shared/constants.js';
 import { hitungWP } from '../shared/wp.js';
 import { hitungBorda } from '../shared/borda.js';
+import { hitungBordaModul, keBarisBordaModul } from '../shared/bordaModul.js';
 import { lengkapiKandidatWeton } from '../shared/weton.js';
 import { ACARA_CONTOH, KANDIDAT_TABEL_71 } from '../fixtures/dataAcuan.js';
 
@@ -482,18 +483,28 @@ export async function kirimPenilaian(_acaraId, userId) {
       orangtua: Object.fromEntries(state.penilaian.orangtua.hasil.map((h) => [h.kode, h.v])),
       wo: Object.fromEntries(state.penilaian.wo.hasil.map((h) => [h.kode, h.v])),
     };
+    // Metode resmi: Borda gaya modul. Weighted Borda 3:2:1 tetap disimpan
+    // sebagai pembanding angka lama.
+    const hasilModul = hitungBordaModul({ vPerDm, rankingPerDm: ranking });
+    const modulByKode = new Map(
+      keBarisBordaModul(hasilModul).map((row) => {
+        const { kandidat_kode, ...field } = row;
+        return [kandidat_kode, field];
+      })
+    );
     state.hasilVoting = hitungBorda(ranking);
     state.hasilVoting.rincian = state.hasilVoting.rincian.map((baris) => ({
       ...baris,
+      ...modulByKode.get(baris.kode),
       vPerDm: {
         sesepuh: vPerDm.sesepuh[baris.kode],
         orangtua: vPerDm.orangtua[baris.kode],
         wo: vPerDm.wo[baris.kode],
       },
     }));
+    state.hasilVoting.pemenang = hasilModul.pemenang;
     // Ringkasan pemenang untuk halaman Riwayat semua DM (tanpa membuka Borda).
-    state.acara.pemenang_kode =
-      state.hasilVoting?.rincian?.find((r) => r.rankingFinal === 1)?.kode ?? null;
+    state.acara.pemenang_kode = hasilModul.pemenang ?? null;
     state.acara.status = STATUS_ACARA.SELESAI;
   } else {
     state.acara.status = STATUS_ACARA.PENILAIAN;
