@@ -188,7 +188,7 @@ docs/panduan-proyek.pdf      ← acuan
 | N7 | Tulis naskah demo 7 menit | Minggu 5 | ✅ Draf final pasca revisi dosen (`docs/laporan/NASKAH-DEMO-N7.md`, PR #52) |
 | N8 | Kumpulkan referensi (Borda, WP, weton) | Minggu 3 | ✅ (`docs/laporan/BAB1-2-latar-belakang-landasan-teori.md`) |
 | N9 | Draf BAB 4 & BAB 5 (hasil, pembahasan, kesimpulan) | Minggu 4 | 🟡 Draf (`docs/laporan/BAB4-hasil-pembahasan.md`, `BAB5-kesimpulan.md`) |
-| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | ✅ Borda Modul resmi tersinkron di N6/N7/BAB3–BAB5/Excel; menunggu review PR |
+| N10 | Sinkronisasi pasca revisi dosen (#42) | Pasca presentasi | ✅ Borda Modul resmi tersinkron di N6/N7/BAB3–BAB5/Excel (PR #53); menunggu review |
 
 ### Catatan penting untuk kamu
 
